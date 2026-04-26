@@ -1,0 +1,102 @@
+{
+  "total_musicians": 157,
+  "origins_south_pct": 88.9,
+  "global_non_us_pct": 48.6,
+  "hhi_per_era": {
+    "origins": 0.802,
+    "swing": 0.293,
+    "bebop": 0.32,
+    "free_fusion": 0.182,
+    "neoclassical": 0.212,
+    "global": 0.169
+  },
+  "london_pct_recent_birth": 24.0,
+  "uk_pre1980_pct": 2.3,
+  "uk_post1980_pct": 28.0,
+  "swing_nyc_birth_pct": 4.8,
+  "swing_northeast_pct": 38.1,
+  "bebop_south_pct": 28.2,
+  "bebop_ne_pct": 33.3,
+  "era_region_shares": {
+    "origins": {
+      "Africa": 0.0,
+      "Asia/Pacific": 0.0,
+      "Canada": 0.0,
+      "Europe/Israel": 0.0,
+      "Latin America/Caribbean": 0.0,
+      "Middle East": 0.0,
+      "UK": 0.0,
+      "US Midwest/West": 0.1111111111111111,
+      "US Northeast": 0.0,
+      "US South": 0.8888888888888888
+    },
+    "swing": {
+      "Africa": 0.0,
+      "Asia/Pacific": 0.0,
+      "Canada": 0.0,
+      "Europe/Israel": 0.09523809523809523,
+      "Latin America/Caribbean": 0.0,
+      "Middle East": 0.0,
+      "UK": 0.0,
+      "US Midwest/West": 0.23809523809523808,
+      "US Northeast": 0.38095238095238093,
+      "US South": 0.2857142857142857
+    },
+    "bebop": {
+      "Africa": 0.0,
+      "Asia/Pacific": 0.0,
+      "Canada": 0.02564102564102564,
+      "Europe/Israel": 0.0,
+      "Latin America/Caribbean": 0.0,
+      "Middle East": 0.0,
+      "UK": 0.0,
+      "US Midwest/West": 0.358974358974359,
+      "US Northeast": 0.3333333333333333,
+      "US South": 0.28205128205128205
+    },
+    "free_fusion": {
+      "Africa": 0.07407407407407407,
+      "Asia/Pacific": 0.0,
+      "Canada": 0.037037037037037035,
+      "Europe/Israel": 0.14814814814814814,
+      "Latin America/Caribbean": 0.0,
+      "Middle East": 0.0,
+      "UK": 0.07407407407407407,
+      "US Midwest/West": 0.2222222222222222,
+      "US Northeast": 0.2222222222222222,
+      "US South": 0.2222222222222222
+    },
+    "neoclassical": {
+      "Africa": 0.0,
+      "Asia/Pacific": 0.0,
+      "Canada": 0.041666666666666664,
+      "Europe/Israel": 0.08333333333333333,
+      "Latin America/Caribbean": 0.16666666666666666,
+      "Middle East": 0.0,
+      "UK": 0.0,
+      "US Midwest/West": 0.16666666666666666,
+      "US Northeast": 0.2916666666666667,
+      "US South": 0.25
+    },
+    "global": {
+      "Africa": 0.0,
+      "Asia/Pacific": 0.05405405405405406,
+      "Canada": 0.0,
+      "Europe/Israel": 0.16216216216216217,
+      "Latin America/Caribbean": 0.02702702702702703,
+      "Middle East": 0.02702702702702703,
+      "UK": 0.21621621621621623,
+      "US Midwest/West": 0.21621621621621623,
+      "US Northeast": 0.16216216216216217,
+      "US South": 0.13513513513513514
+    }
+  },
+  "era_counts": {
+    "origins": 9,
+    "swing": 21,
+    "bebop": 39,
+    "free_fusion": 27,
+    "neoclassical": 24,
+    "global": 37
+  }
+}

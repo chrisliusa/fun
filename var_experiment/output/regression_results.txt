@@ -1,0 +1,93 @@
+
+============================================================
+Goals/game
+============================================================
+                            WLS Regression Results                            
+==============================================================================
+Dep. Variable:               goals_pg   R-squared:                       0.526
+Model:                            WLS   Adj. R-squared:                  0.424
+Method:                 Least Squares   F-statistic:                     5.172
+Date:                Mon, 30 Mar 2026   Prob (F-statistic):             0.0130
+Time:                        21:29:52   Log-Likelihood:                 9.9234
+No. Observations:                  18   AIC:                            -11.85
+Df Residuals:                      14   BIC:                            -8.285
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      2.5634      0.072     35.602      0.000       2.409       2.718
+is_pl          0.1866      0.113      1.655      0.120      -0.055       0.428
+post_var      -0.0496      0.097     -0.514      0.615      -0.257       0.158
+pl_post        0.1728      0.151      1.142      0.273      -0.152       0.497
+==============================================================================
+Omnibus:                        4.171   Durbin-Watson:                   1.782
+Prob(Omnibus):                  0.124   Jarque-Bera (JB):                2.114
+Skew:                           0.777   Prob(JB):                        0.348
+Kurtosis:                       3.635   Cond. No.                         6.81
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+============================================================
+Home win rate
+============================================================
+                            WLS Regression Results                            
+==============================================================================
+Dep. Variable:          home_win_rate   R-squared:                       0.162
+Model:                            WLS   Adj. R-squared:                 -0.018
+Method:                 Least Squares   F-statistic:                    0.9018
+Date:                Mon, 30 Mar 2026   Prob (F-statistic):              0.465
+Time:                        21:29:52   Log-Likelihood:                 40.043
+No. Observations:                  18   AIC:                            -72.09
+Df Residuals:                      14   BIC:                            -68.52
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      0.4380      0.014     32.418      0.000       0.409       0.467
+is_pl          0.0213      0.021      1.005      0.332      -0.024       0.067
+post_var      -0.0119      0.018     -0.655      0.523      -0.051       0.027
+pl_post       -0.0063      0.028     -0.222      0.828      -0.067       0.055
+==============================================================================
+Omnibus:                        0.535   Durbin-Watson:                   2.581
+Prob(Omnibus):                  0.765   Jarque-Bera (JB):                0.565
+Skew:                          -0.336   Prob(JB):                        0.754
+Kurtosis:                       2.452   Cond. No.                         6.81
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+============================================================
+Cards/game
+============================================================
+                            WLS Regression Results                            
+==============================================================================
+Dep. Variable:               cards_pg   R-squared:                       0.066
+Model:                            WLS   Adj. R-squared:                 -0.135
+Method:                 Least Squares   F-statistic:                    0.3278
+Date:                Mon, 30 Mar 2026   Prob (F-statistic):              0.805
+Time:                        21:29:52   Log-Likelihood:                -5.7452
+No. Observations:                  18   AIC:                             19.49
+Df Residuals:                      14   BIC:                             23.05
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      3.5068      0.172     20.395      0.000       3.138       3.876
+is_pl         -0.1371      0.269     -0.509      0.619      -0.715       0.440
+post_var       0.1015      0.231      0.440      0.667      -0.393       0.596
+pl_post        0.1203      0.361      0.333      0.744      -0.655       0.895
+==============================================================================
+Omnibus:                        0.585   Durbin-Watson:                   1.490
+Prob(Omnibus):                  0.746   Jarque-Bera (JB):                0.086
+Skew:                          -0.168   Prob(JB):                        0.958
+Kurtosis:                       3.032   Cond. No.                         6.81
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.

@@ -1,0 +1,49 @@
+camera,lag_months,correlation
+Contax T2,0,0.735
+Contax T2,3,0.717
+Contax T2,6,0.707
+Contax T2,9,0.683
+Olympus Stylus Epic,0,0.544
+Olympus Stylus Epic,3,0.543
+Olympus Stylus Epic,6,0.54
+Olympus Stylus Epic,9,0.54
+Canon AE-1,0,0.755
+Canon AE-1,3,0.756
+Canon AE-1,6,0.758
+Canon AE-1,9,0.749
+Nikon L35AF,0,0.832
+Nikon L35AF,3,0.824
+Nikon L35AF,6,0.831
+Nikon L35AF,9,0.82
+Yashica T4,0,0.586
+Yashica T4,3,0.561
+Yashica T4,6,0.518
+Yashica T4,9,0.478
+Ricoh GR1,0,0.237
+Ricoh GR1,3,0.202
+Ricoh GR1,6,0.164
+Ricoh GR1,9,0.118
+Canon Sure Shot Supreme,0,0.709
+Canon Sure Shot Supreme,3,0.679
+Canon Sure Shot Supreme,6,0.652
+Canon Sure Shot Supreme,9,0.61
+Pentax K1000,0,-0.404
+Pentax K1000,3,-0.358
+Pentax K1000,6,-0.315
+Pentax K1000,9,-0.276
+Minolta X-700,0,-0.807
+Minolta X-700,3,-0.789
+Minolta X-700,6,-0.756
+Minolta X-700,9,-0.726
+Nikon FM2,0,-0.66
+Nikon FM2,3,-0.664
+Nikon FM2,6,-0.649
+Nikon FM2,9,-0.678
+Leica M6,0,0.156
+Leica M6,3,0.14
+Leica M6,6,0.106
+Leica M6,9,0.096
+Mamiya RB67,0,0.197
+Mamiya RB67,3,0.208
+Mamiya RB67,6,0.205
+Mamiya RB67,9,0.168
