@@ -2,107 +2,83 @@
 
 ## 1. Overview
 
-**Working title:** One system from camera-in-hand to every cut going live.
+**What it is:** one place to track every camera and every story from handoff to post, so nothing slips and the founders only spend creative time where it counts.
 
-**One-line thesis:** Life on Film is operationally a *physical-logistics business wearing a content studio's clothes* — the core asset is a camera handed to a stranger that has to come back — and the production pipeline is not one line but a **two-tier graph**: a story runs *once* through a physical pipeline, then fans out into *many* deliverables across platforms and formats. Model it that way and last-minute scrambling mostly disappears.
+**Core idea:** brand deals and discovery stories are different kinds of work and shouldn't be tracked the same way. **Brand deals** run on fixed deadlines and committed deliverables — they can't slip. **Discovery stories** are exploratory: you keep talking to strangers until one is genuinely good, and most don't make it because the photos or story aren't strong enough. The tool makes brand deadlines visible and lets discovery move at its own pace.
 
-**Status:** Working interactive prototype (`index.html`). Seeded with illustrative data that mirrors real LoF episode types (Provence farmer, Swiss Alps, Medellín skater, NYC night out). No backend — this is a clickable demo of the model, not a production deployment.
+**Status:** Working prototype (`index.html`), seeded with illustrative data. No backend.
 
-**Maps to JD:** "Create and run the end-to-end content production workflow (idea → shoot → edit → post) to reduce last-minute scrambling." "Remove operational burdens by owning scheduling, logistics, and project tracking."
-
----
-
-## 2. Problem Statement
-
-A 3–5 person team hand-delivers physical cameras to strangers around the world and turns the returned film into cinematic shorts that each carry ~$100–150K of enterprise value. Today that is almost certainly coordinated across a group chat, a shared calendar, and a scratch Airtable. Three things break at this scale:
-
-1. **The return leg is uncontrolled.** Handoff is in person (and is itself footage), so there's no outbound shipping to manage — but the camera then depends on a stranger, sometimes abroad, mailing it back. A lost camera is a five-to-six-figure lost episode. Nothing today makes an overdue camera *impossible to forget*.
-2. **The pipeline is modeled as "one episode = one video."** The move into long-form YouTube and Substack breaks that: one subject now yields short-form cuts on three platforms *plus* long-form *plus* an essay — "different versions of the same story." A single flat board can't express that fan-out.
-3. **Format-specific requirements get discovered too late.** Long-form YouTube needs owned/cleared music or it's demonetized; a Substack essay needs interview quotes. If those prerequisites aren't gated up front, you find out three weeks into post.
-4. **Most cameras never become episodes — and that goes unmeasured.** Thousands of cameras have gone out; ~60 became episodes. Cameras leak out at two points: they never come back (user error, lost interest, lost mail), or they come back and don't hit. A pipeline that only models the survivors hides the numbers that actually run the business — return rate, hit rate, true cost per episode, and how many cameras you must distribute to hit a content target.
+**Maps to JD:** "Create and run the end-to-end content production workflow (idea → shoot → edit → post) to reduce last-minute scrambling." "Own scheduling, logistics, and project tracking." "Ensure organic episodes and brand partnerships move smoothly."
 
 ---
 
-## 3. The Model
+## 2. Problem it solves
 
-### Tier 1 — Story pipeline (runs once per subject)
-```
-Sourced → Handoff (filmed) → Shooting → Camera returning → Developing → Assets ready → In post → Published
-```
-Linear, physical, shared. All camera logistics live here. **Optional interview modules** (`in-person` / `virtual` / `written`) attach to *some* stories and are prerequisites for certain downstream formats.
+A small team hand-delivers cameras around the world and turns the film into cinematic shorts. Today that's coordinated across a group chat, a calendar, and a scratch Airtable. Three things break:
 
-### Tier 2 — Deliverable fan-out (spawns from "Assets ready")
-```
-Master assets ─┬─ TikTok      → edit → review → schedule → post
-               ├─ IG Reel     → …
-               ├─ YT Short    → …
-               ├─ YT long-form→ … (gate: owned/cleared music)   [roadmap]
-               └─ Substack    → … (gate: interview quotes)       [roadmap]
-```
-Parent→child linked records. Each cut moves independently with its own status and its own **format-aware gate**.
+1. **Brand deadlines sneak up.** Brand work is committed and dated, but it lives in the same undifferentiated list as everything else, so it becomes a last-minute scramble.
+2. **Cameras get lost.** Handoff is in person, so the only risk is the return mail — a stranger, sometimes abroad, mailing a camera back. Nothing makes an overdue camera impossible to forget.
+3. **Discovery has no visible pipeline.** Most subjects don't become episodes — usually because the story isn't strong enough. That's a healthy creative filter, but without a place to see what's in flight, in review, or set aside, things get dropped or forgotten rather than decided.
 
-### Rollout calendar
-Deliverables plotted by publish date so one subject's cuts are *staggered* (short-form day 0 → Shorts day 2 → long-form day 7 → essay day 10), turning one hard-won subject into ~2 weeks of cross-platform content.
-
-### The funnel wrapped around all of it
-Both tiers sit inside a conversion funnel — `distributed → returned → greenlit → published` — with terminal exits at each leak: a camera can **lapse** (write-off; stop chasing) and a returned roll can be **shelved** (came back, didn't hit). Only *greenlit* subjects reach the Tier-1 board; the rest live in the funnel's aggregate and a "did not proceed" strip. This reframes the camera tracker's real job: not "get every camera back," but **maximize return rate** and **triage returns fast**, and it lets the team size distribution against an episode target (work backwards from published episodes ÷ end-to-end conversion).
+The goal is not to churn out more videos per camera — it's to keep the operation organized so the founders can stay on the creative call.
 
 ---
 
-## 4. What's Airtable-native vs. what needs code
+## 3. The model
 
-Deliberately labeled, because knowing when *not* to build custom is the job.
+**One pipeline, two kinds of work:**
+- **Brand** stories carry a deadline and a committed deliverable set. Deadline is shown on the card (amber as it approaches).
+- **Discovery** stories are exploratory. The **Review** stage is the creative gate — the founders' call on whether the photos and story are strong enough to pursue. Ones that aren't move to *Not pursued* (with the reason), rather than lingering.
+
+**Stages:** Sourced → Shooting → Developing → Review → Editing → Scheduled → Published.
+
+**Cameras** are tracked separately for return assurance (who's holding one, how long, overdue/lapsed).
+
+**Deliverables** fan out from a story: brand deals ship a committed set of cuts; strong discovery stories fan out too. Each cut has a **format-aware gate** — long-form YouTube needs cleared music (or it's demonetized); a Substack essay needs interview quotes.
+
+---
+
+## 4. Airtable-native vs. needs code
 
 | Piece | Verdict |
 |-------|---------|
-| Stories / Cameras / Deliverables / Interviews tables + linked records | **Pure Airtable.** A schema + views job. Kanban = a grouped view; rollout = a Calendar view. |
-| Overdue-return detection + automated nudge | **Worth code.** Airtable can formula-flag a date, but a clean "days out > window → alert + one-click nudge" loop is nicer built. |
-| Format-aware clearance gates | **Borderline.** A heroic Airtable formula could do it; a few lines of code is cleaner and cross-table. |
-| Public "I mailed it back — here's the tracking #" form | **Worth code.** Airtable Forms exist but are off-brand; a branded return page closes the loop better. *(Noted as next step, not yet built.)* |
+| Stories / Cameras / Deliverables tables + views (board, table) | **Pure Airtable.** Schema + views. |
+| Brand-deadline highlighting | **Airtable formula** (days-until). |
+| Overdue / lapsed camera detection + nudge | **Worth code** — a clean days-out threshold with an action. |
+| Format-aware gates | **Borderline** — a formula could, code is cleaner. |
+| Public camera-return form | **Worth code** — a branded page beats an Airtable form. *(Next step, not built.)* |
 
 ---
 
-## 5. What's Built (in the prototype)
+## 5. What's built
 
-- **Funnel** — aggregate conversion (distributed → returned → greenlit → published) with return rate, hit rate, cameras-per-episode, and end-to-end %; plus a work-backwards planner (episode target → cameras to distribute).
-- **Stories board** — Tier-1 Kanban of *greenlit* subjects across 8 stages; cards surface camera status, interview module, and deliverable count. A "did not proceed" strip shows lapsed and shelved exits.
-- **Camera Tracker** — return-assurance table; auto-flags overdue cameras past a 30-day return window, warns in the 7-day run-up, one-click nudge, and marks cameras **lapsed / written off** past a 75-day window (stops chasing). Sorted so outstanding cameras float up.
-- **Deliverables board** — Tier-2 fan-out with live format-aware gates (long-form music clearance; essay-needs-interview dependency).
-- **Rollout calendar** — 14-day staggered-drop view across formats.
+- **Pipeline** — the board, with brand vs. discovery clearly marked, brand deadlines visible, and a *Not pursued* strip showing why a story was set aside (story not strong enough / camera never returned).
+- **Cameras** — return-assurance table; auto-flags overdue past a 30-day window, marks *lapsed* past 75 days (stops chasing), one-click nudge.
+- **Deliverables** — the fan-out with live format-aware gates.
 
 ---
 
-## 6. Limitations & Honest Caveats
+## 6. Caveats
 
-- **Illustrative data.** Subjects, camera IDs, and dates are seeded to demonstrate the model, not real records.
-- **No persistence / backend.** State resets on refresh; nudges are simulated. A real build would sit on Airtable's API (or a light DB) so it's the *same* data the team already lives in.
-- **The return window (30 days), lapse window (75 days), and funnel numbers are guesses.** Return rate, hit rate, and cameras-per-episode are illustrative — the real figures live in their history and are the first thing I'd want to pull. Windows likely vary a lot by geography.
-- **Multi-format is partly aspirational.** Long-form/Substack lanes are built ahead of the roadmap on purpose; today's real fan-out is the three short-form platforms.
-- **Gate logic is simplified.** Real music clearance and rights states are messier than a boolean.
+- **Illustrative data.** Subjects, brands, dates, camera IDs are seeded to show the model.
+- **No backend.** State resets on refresh. A real build sits on Airtable's API so it's the team's actual data.
+- **Windows are guesses.** The 30-day return and 75-day lapse thresholds should come from their real return history and likely vary by geography.
+- **Long-form / Substack are partly aspirational** — built ahead of the roadmap on purpose.
 
 ---
 
-## 7. Next Steps
+## 7. Next steps
 
-**High priority**
-- [ ] Wire to Airtable API so it reflects the team's real base rather than seed data.
-- [ ] Build the public branded **camera-return form** (subject submits tracking # → auto-updates the camera to "in transit," stops the nudges).
-- [ ] Auto-spawn the deliverable cards when a story hits "Assets ready" (with the format set chosen per deal/story).
-
-**Medium priority**
-- [ ] Notifications (Slack/email) on overdue cameras and on a deliverable scheduled with an unmet gate.
-- [ ] Per-story rollout templates (e.g., "standard organic," "brand-partner" with extra brand cut).
-- [ ] Tie a story to a brand deal (link to the Deal Desk) so the sold deliverables + rights flow straight onto the board.
-
-**Lower priority**
-- [ ] Camera inventory reconciliation (how many physical cameras exist vs. how many are out).
-- [ ] Simple per-episode cost roll-up (film dev, shipping, travel, editor hours) for the P&L / accountant handoff.
+- [ ] Wire to the team's Airtable so it reflects real records.
+- [ ] Public branded **camera-return form** (subject drops the tracking number → camera moves to "in transit," nudges stop).
+- [ ] Notify on an approaching brand deadline and on an overdue camera.
+- [ ] Link a brand story to its **Deal Desk** entry so sold deliverables + rights land on the board automatically.
 
 ---
 
 ## 8. Files
 ```
 camera_content_flow/
-├── index.html          # Interactive prototype (stories, cameras, deliverables, rollout)
+├── index.html          # Pipeline · Cameras · Deliverables
 └── project_plan.md      # This file
 ```

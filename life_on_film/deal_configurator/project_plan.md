@@ -1,86 +1,66 @@
-# Project Plan — Deal Desk (Configurator + Sandbox)
+# Project Plan — Deal Desk
 
 ## 1. Overview
 
-**Working title:** A deal desk for a studio that prices on prestige, not impressions.
+**What it is:** a tool to turn an inbound brand deal into a clean, committed spec — deliverables, rights, term — so production knows what to make and billing knows what to invoice. It also gives a first-pass price estimate to sanity-check against the founders' and CAA's judgment.
 
-**One-line thesis:** ~90% of Life on Film's seven-figure revenue is inbound brand deals, now represented by CAA. At ~35M guaranteed views per story, a *market-rate* CPM would spit out ~$875K for one post — a number no brand pays — which proves the deals are priced on **prestige, scarcity, and authenticity**, not reach. The right internal tool runs a reach-based engine on a *lower effective CPM*, then adds the value reach doesn't capture (rights, exclusivity, integration depth) back as explicit, trackable layers.
+**Status:** Working prototype (`index.html`). Economics are illustrative, from public figures.
 
-**Status:** Working interactive prototype (`index.html`). Economics are reverse-engineered from LoF's public figures and clearly labeled as estimates.
-
-**Maps to JD:** "Serve as the financial operational backbone… managing project spend… primary point of contact for our accountants." "Operationalize workflows like ensuring brand partnerships move smoothly." "Build custom dashboards, databases and workflows."
+**Maps to JD:** "Financial operational backbone… managing project spend… primary point of contact for our accountants." "Ensure brand partnerships move smoothly."
 
 ---
 
-## 2. Scope & Posture (read this first)
+## 2. Posture (read first)
 
-Pricing brand deals is a **founder + CAA** decision with real conviction behind it. This tool is deliberately built to *respect that line*, not cross it:
+Pricing brand deals is a founder + CAA call. This tool respects that line:
 
-- The **operational layer is the point** — capturing what was sold (deliverables + rights + term + exclusivity) so nothing gets mis-produced or mis-invoiced, and so there's a clean per-deal summary to hand the accountants. That's squarely the ops mandate.
-- The **pricing calculator is an explicitly-labeled sandbox** — a first-pass estimator to *pressure-test* a number and to make the value layers visible, not a claim about what a deal "should" cost. Final pricing stays with the founders and CAA.
-
-Framed that way it shows financial range *and* the judgment to know whose call pricing actually is.
+- The **useful part is the spec** — capturing exactly what was sold (deliverables, rights, exclusivity, term) so nothing gets mis-produced or mis-invoiced, and there's a clean summary to hand off. That's ops.
+- The **price is an explicitly-labeled estimate** — a first-pass number to pressure-test, not a claim about what a deal should cost.
 
 ---
 
-## 3. How brand deals actually price (the mental model)
+## 3. How the estimate works
 
-Two schools, blended in mature deals:
+Brand deals aren't priced on impressions — at ~35M views a market CPM would imply absurd numbers no brand pays for one post. So the tool runs a reach engine on a low *effective* CPM, then adds the value reach doesn't capture as explicit layers:
 
-- **Bottoms-up (CPM):** `price = (views ÷ 1,000) × CPM`. The engine. But full market CPM ($15–40) breaks at LoF's reach, so real deals run on a lower *effective* CPM (huge guaranteed reach earns a volume discount).
-- **Top-down (value):** a negotiated premium for prestige, scarcity, authenticity, access.
-
-The tool reconciles them:
 ```
-BASE       = (total reach ÷ 1,000) × effective CPM × integration multiplier
-+ layers   = usage/rights, category exclusivity, license term, modifiers (talent, rush)
-= Recommended ask   (shown as floor / target / stretch)
+base   = (reach ÷ 1,000) × effective CPM × integration depth
++ layers = usage/rights, exclusivity, license term, modifiers (talent, rush)
+= estimate
 ```
-The single most-underpriced layer in practice is **usage rights / paid whitelisting** — brands running the video as an ad. Studios pricing on gut often give it away inside a flat fee; the configurator prices it as its own line (+50–150% of base is typical) and shows it in the breakdown.
+
+Implied CPM is shown only as a sanity check. The most-negotiated layer is **usage rights / paid whitelisting** — worth capturing explicitly so it's in the contract, not given away by accident.
 
 ---
 
-## 4. What's Built (in the prototype)
+## 4. What's built
 
-- **Reach inputs** per platform (short-form ×3, plus roadmap long-form + Substack), auto-summed.
-- **Editable effective CPM** slider (seeded at $3.00 — reverse-engineered so default toggles land ~$150K, matching the ~$100–150K/deal implied by their public numbers).
-- **Value-layer toggles:** integration depth, usage/rights, category exclusivity, license term, talent, rush.
-- **Live breakdown bar** — "$X from reach / $Y from rights / $Z from exclusivity" — the money shot: it shows how much value sits *above* a bare organic post.
-- **Implied-CPM sanity gauge** vs. the $15–40 market band, with the "you're in the value zone, not underpricing blindly" explainer.
-- **Deal terms summary** that reads like the handoff doc to production + billing (what to make, what rights to write into the contract, what to invoice).
+- Per-platform reach inputs (short-form ×3, plus roadmap long-form + Substack).
+- Editable effective CPM + value-layer selectors (integration, rights, exclusivity, term, modifiers).
+- A live fee estimate with a breakdown, an implied-CPM sanity line, and a **deal spec** summary that reads like the handoff to production + billing.
 
 ---
 
-## 5. Limitations & Honest Caveats
+## 5. Caveats
 
-- **All economics are estimates** reverse-engineered from public figures (7-figure revenue, ~90% brand, ~5 deals/yr, ~12M views/platform). The layer percentages ($, +%) are industry-typical placeholders, not LoF's real card. Drop in real deal data to calibrate.
-- **CPM at this scale is a floor/benchmark, not a mechanism.** The tool treats it correctly (an engine to be over-ridden by value), but a naïve reading of "implied CPM" out of context can mislead.
-- **No pipeline/CRM yet.** This prices a *single* deal. It does not yet track deals through inbound → qualified → contracted → delivered → invoiced → paid (see next steps).
-- **No integration with CAA's process.** Real deals flow through the agency; this is an internal thinking + record tool that would sit alongside, not replace, that.
+- **All economics are estimates** from public figures — the effective CPM and layer percentages are placeholders to replace with real deal data.
+- **Prices a single deal**, not a pipeline (see next steps).
+- **Sits alongside CAA's process**, not replacing it.
 
 ---
 
-## 6. Next Steps
+## 6. Next steps
 
-**High priority**
-- [ ] Turn the single-deal calculator into a **deal pipeline** (inbound → … → paid), each deal storing its configured terms.
-- [ ] Generate the **contract-ready terms sheet** (deliverables, rights grant, exclusivity window, term) as an export.
-- [ ] Link a won deal to the **Camera & Content Flow** board so sold deliverables + rights auto-populate the production pipeline.
-
-**Medium priority**
-- [ ] Per-deal **P&L**: subtract production spend (film, travel, editor hours, talent) → margin, for the accountant handoff.
-- [ ] Replace placeholder percentages with LoF's real historical deal data; back-test the model against past deals.
-- [ ] A benchmarking view: implied CPM across past deals to spot systematically under-priced layers.
-
-**Lower priority**
-- [ ] Recurring anchor-sponsor modeling (e.g., a season sponsor) as a separate deal type.
-- [ ] Scenario compare (organic-only vs. full-rights) side by side for negotiation.
+- [ ] Extend into a simple deal pipeline (inbound → contracted → delivered → invoiced → paid).
+- [ ] Export the spec as a contract-ready terms sheet.
+- [ ] Link a won deal to the **Camera & Content Flow** board so sold deliverables + rights populate production.
+- [ ] Per-deal spend vs. fee → margin, for the accountant handoff.
 
 ---
 
 ## 7. Files
 ```
 deal_configurator/
-├── index.html          # Interactive prototype (configurator + sandbox + terms summary)
+├── index.html          # Configurator + spec summary
 └── project_plan.md      # This file
 ```

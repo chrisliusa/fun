@@ -6,455 +6,238 @@
 <title>Camera &amp; Content Flow — Life on Film</title>
 <style>
   :root{
-    --ink:#14110d; --ink-2:#1e1a14; --paper:#f6f2ea; --paper-2:#efe8db;
-    --card:#fffdf8; --line:rgba(20,17,13,.12); --line-2:rgba(20,17,13,.07);
-    --muted:#8b8173; --muted-2:#a89e8e; --accent:#cf8a3c; --accent-deep:#b06f27;
-    --good:#3f7d54; --warn:#c9852b; --bad:#cf4230; --blue:#4a6b86; --purple:#6d5b8c;
-    --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
+    --ink:#1c1a17; --muted:#6f6a61; --faint:#9a948a;
+    --paper:#faf8f4; --card:#fff; --col:#f3efe8; --line:#e8e3da; --line2:#f1ede6;
+    --accent:#b8702a; --accent-bg:#f7ede1; --good:#3f7d54; --warn:#b9832c; --bad:#c14631;
     --sans:-apple-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --serif:"Iowan Old Style",Georgia,serif;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.5}
-  .grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
-  header.top{background:var(--ink);color:var(--paper);padding:14px 22px;display:flex;align-items:center;gap:14px;position:relative;z-index:2}
-  .brandmark{font-family:var(--serif);font-size:17px}
-  .brandmark b{color:var(--accent);font-weight:600}
-  .crumb{margin-left:auto;font-size:12.5px;color:var(--muted-2);font-family:var(--mono)}
-  .crumb a{color:var(--muted-2);text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.25)}
-  .wrap{max-width:1280px;margin:0 auto;padding:24px 20px 70px;position:relative;z-index:2}
-  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep)}
-  h1{font-family:var(--serif);font-weight:600;font-size:29px;margin:8px 0 6px;letter-spacing:-.01em}
-  .sub{color:var(--muted);max-width:760px;font-size:14.5px;margin-bottom:18px}
-  /* tabs */
-  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
-  .tab{padding:9px 15px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:7px}
-  .tab:hover{color:var(--ink-2)}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+  header{padding:15px 26px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:baseline}
+  .logo{font-weight:600;font-size:15px} .logo b{color:var(--accent)}
+  .back{margin-left:auto;font-size:13px;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--ink)}
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 26px 64px}
+  h1{font-family:var(--serif);font-weight:600;font-size:26px;margin:0 0 6px}
+  .lede{color:var(--muted);max-width:680px;margin:0 0 24px;font-size:14px}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .tab{padding:9px 14px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab:hover{color:var(--ink)}
   .tab.on{color:var(--ink);border-bottom-color:var(--accent)}
-  .tab .cnt{font-family:var(--mono);font-size:10.5px;background:var(--paper-2);border-radius:5px;padding:1px 6px;color:var(--muted)}
-  .tab.on .cnt{background:var(--accent);color:#fff}
   .view{display:none} .view.on{display:block}
-  .viewintro{font-size:13px;color:var(--muted);margin-bottom:16px;max-width:820px;line-height:1.55}
-  .viewintro b{color:var(--ink-2)}
-  /* kanban */
-  .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
-  .col{background:var(--paper-2);border-radius:10px;padding:9px;min-height:120px}
-  .col-h{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:3px 4px 9px}
-  .col-h .dot{width:8px;height:8px;border-radius:50%}
-  .col-h .n{margin-left:auto;background:#fff;border-radius:5px;padding:0 6px;color:var(--muted-2)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px;margin-bottom:8px;cursor:default;box-shadow:0 1px 2px rgba(0,0,0,.02)}
-  .card:hover{border-color:var(--accent)}
-  .card .subj{font-weight:600;font-size:13px;margin-bottom:2px}
-  .card .loc{font-size:11.5px;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:4px}
-  .card .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-  .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.03em;padding:2px 6px;border-radius:5px;background:var(--paper-2);color:var(--muted);text-transform:uppercase}
-  .tag.cam{background:rgba(207,138,60,.16);color:var(--accent-deep)}
-  .tag.cam.late{background:rgba(207,66,48,.16);color:var(--bad)}
-  .tag.int{background:rgba(109,91,140,.15);color:var(--purple)}
-  .tag.dlv{background:rgba(74,107,134,.14);color:var(--blue)}
-  .card .flag{margin-top:8px;font-size:11px;color:var(--bad);display:flex;align-items:center;gap:5px;background:rgba(207,66,48,.07);border-radius:6px;padding:5px 7px}
-  .card .flag.ok{color:var(--good);background:rgba(63,125,84,.08)}
-  /* camera table */
-  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
-  thead th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 12px;background:var(--paper-2);border-bottom:1px solid var(--line);font-weight:600}
-  tbody td{padding:10px 12px;border-bottom:1px solid var(--line-2)}
+  .note{font-size:13px;color:var(--muted);margin:0 0 16px;max-width:720px}
+  /* board */
+  .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(196px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px}
+  .col{background:var(--col);border-radius:9px;padding:8px;min-height:90px}
+  .colh{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);padding:3px 4px 9px}
+  .colh .n{margin-left:auto;color:var(--faint)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:7px}
+  .card .subj{font-weight:600;font-size:13px}
+  .card .loc{font-size:11.5px;color:var(--muted);margin:1px 0 7px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{font-size:10.5px;padding:2px 7px;border-radius:5px;background:var(--col);color:var(--muted)}
+  .chip.brand{background:var(--accent-bg);color:var(--accent);font-weight:600}
+  .chip.due{background:#f4f0e8;color:var(--muted);font-family:var(--mono)}
+  .chip.due.warn{background:#f6eddb;color:var(--warn)} .chip.due.bad{background:#f8e6e2;color:var(--bad)}
+  .chip.cam{background:#eef1ee;color:var(--good)}
+  .chip.cam.out{background:#f6eddb;color:var(--warn)} .chip.cam.late{background:#f8e6e2;color:var(--bad)}
+  /* not pursued */
+  .np{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+  .nph{font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+  .npgrid{display:flex;flex-wrap:wrap;gap:8px}
+  .npc{border:1px solid var(--line2);border-radius:8px;padding:8px 11px;font-size:12.5px;background:#fbfaf7;min-width:190px}
+  .npc b{font-size:13px} .npc .r{color:var(--muted);font-size:11.5px;margin-top:2px}
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  thead th{text-align:left;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--faint);font-weight:600;padding:10px 12px;background:var(--col);border-bottom:1px solid var(--line)}
+  tbody td{padding:10px 12px;border-bottom:1px solid var(--line2)}
   tbody tr:last-child td{border-bottom:0}
-  tbody tr.late{background:rgba(207,66,48,.045)}
-  .statuspill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px}
-  .statuspill .d{width:7px;height:7px;border-radius:50%}
-  .daysout{font-family:var(--mono);font-weight:600}
-  .daysout.late{color:var(--bad)} .daysout.warn{color:var(--warn)}
-  .camid{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
-  .nudge{font-size:11px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;cursor:pointer;color:var(--ink-2);font-weight:600}
-  .nudge:hover{border-color:var(--accent);color:var(--accent-deep)}
-  .nudge.done{color:var(--good);border-color:rgba(63,125,84,.4);background:rgba(63,125,84,.06)}
-  /* funnel */
-  .funnelwrap{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
-  @media(max-width:820px){.funnelwrap{grid-template-columns:1fr}}
-  .fbars{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-  .frow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-  .frow:last-child{margin-bottom:0}
-  .fk{width:130px;flex:0 0 auto;font-size:13px;font-weight:600}
-  .fk small{display:block;font-weight:400;color:var(--muted-2);font-size:10.5px;line-height:1.3;margin-top:2px}
-  .ftrack{flex:1;background:var(--paper-2);border-radius:7px;overflow:hidden;height:34px;display:flex;align-items:center}
-  .ffill{height:100%;border-radius:7px;display:flex;align-items:center;padding:0 11px;color:#fff;font-family:var(--mono);font-weight:600;font-size:13px;min-width:44px;transition:width .3s}
-  .fconv{width:56px;flex:0 0 auto;font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
-  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px 15px}
-  .kpi .kv{font-family:var(--serif);font-size:28px;font-weight:600;line-height:1}
-  .kpi .kn{font-size:12.5px;font-weight:600;margin-top:5px}
-  .kpi .kk{font-size:11px;color:var(--muted-2);margin-top:1px}
-  .planner{margin-top:18px;background:rgba(74,107,134,.07);border:1px solid rgba(74,107,134,.24);border-radius:12px;padding:16px 18px}
-  .planner .ph{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
-  .planner .pbody{font-size:15px;line-height:1.7}
-  .planner input{width:64px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;font-family:var(--mono);font-size:14px;text-align:center;background:#fff}
-  .planner #plannerOut{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--blue)}
-  .planner #plannerOut b{color:var(--ink)}
-  .planner .pnote{font-size:12px;color:var(--muted);margin-top:8px;max-width:640px}
-  /* did not proceed */
-  .dnpwrap{margin-top:22px;border-top:1px dashed var(--line);padding-top:16px}
-  .dnph{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);margin-bottom:10px}
-  .dnph span{background:var(--paper-2);border-radius:5px;padding:1px 7px;margin-left:4px}
-  .dnp{display:flex;flex-wrap:wrap;gap:10px}
-  .dnpcard{background:var(--paper-2);border:1px solid var(--line-2);border-radius:9px;padding:10px 13px;font-size:12.5px;opacity:.85;min-width:200px}
-  .dnpcard b{font-size:13px}
-  .dnpcard .loc2{color:var(--muted);font-size:11.5px;margin:1px 0 6px}
-  .dnpcard em{font-style:normal;display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;text-transform:uppercase}
-  .dnpcard.lapsed em{color:var(--muted-2)} .dnpcard.shelved em{color:var(--purple)}
-  /* calendar */
-  .calwrap{overflow-x:auto}
-  .cal{min-width:900px}
-  .caldays{display:grid;grid-template-columns:170px repeat(14,1fr);gap:0;font-family:var(--mono);font-size:10px;color:var(--muted-2);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px}
-  .caldays div{text-align:center}
-  .caldays div:first-child{text-align:left}
-  .calrow{display:grid;grid-template-columns:170px repeat(14,1fr);align-items:center;border-bottom:1px dashed var(--line-2);min-height:34px}
-  .calrow .storyname{font-size:12px;font-weight:600;padding-right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .calrow .storyname small{display:block;font-weight:400;color:var(--muted-2);font-size:10px}
-  .calcell{height:34px;position:relative;border-left:1px solid var(--line-2)}
-  .drop{position:absolute;top:6px;height:22px;border-radius:6px;font-size:9.5px;font-family:var(--mono);color:#fff;display:flex;align-items:center;justify-content:center;padding:0 4px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.12)}
-  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 2px;font-size:11.5px;color:var(--muted)}
-  .legend span{display:inline-flex;align-items:center;gap:5px}
-  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
-  .callout{background:var(--ink);color:#e8e2d6;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.55;margin-top:18px}
-  .callout b{color:#fff}
-  .callout .accent{color:var(--accent)}
-  /* two tier diagram */
-  .tiers{display:grid;grid-template-columns:1fr;gap:0;margin-bottom:6px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px}
+  .pill .d{width:7px;height:7px;border-radius:50%}
+  .camid{font-family:var(--mono);font-size:12.5px}
+  .days{font-family:var(--mono);font-weight:600}
+  .days.late{color:var(--bad)} .days.warn{color:var(--warn)}
+  .btn{font-size:11.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;cursor:pointer;color:var(--ink);font-weight:600}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.done{color:var(--good);border-color:#cfe0d4}
+  /* deliverables */
+  .dcard .fmt{font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:6px}
+  .dcard .fmt .sw{width:8px;height:8px;border-radius:2px}
+  .dcard .sm{font-size:11.5px;color:var(--muted);margin:1px 0 0}
+  .flag{margin-top:7px;font-size:11px;border-radius:6px;padding:5px 7px}
+  .flag.bad{color:var(--bad);background:#f9e9e5} .flag.ok{color:var(--good);background:#eef4ef}
 </style>
 </head>
 <body>
-<div class="grain"></div>
-<header class="top">
-  <span class="brandmark"><b>◐</b> Life on Film · Ops</span>
-  <span class="crumb"><a href="../index.html">← all tools</a> &nbsp;/&nbsp; camera &amp; content flow</span>
+<header>
+  <span class="logo"><b>◐</b> Life on Film · Ops</span>
+  <a class="back" href="../index.html">← all tools</a>
 </header>
 
 <div class="wrap">
-  <div class="kicker">Production Operations</div>
   <h1>Camera &amp; Content Flow</h1>
-  <p class="sub">One system for the whole pipeline — from a camera handed to a stranger, to every cut of their story going live. Built as a <b>two-tier graph</b>: a <em>story</em> runs once through the physical pipeline; then it fans out into many <em>deliverables</em> across platforms and formats. Modeled the way it'd live in Airtable — linked tables, status views, a rollout calendar — with the parts Airtable can't do (overdue-return detection, format-aware clearance gates) built in.</p>
+  <p class="lede">Every camera and every story in one place, so nothing slips and the founders only spend creative time where it counts. Brand deals run on fixed deadlines; discovery stories move at the pace of finding a good one.</p>
 
   <div class="tabs">
-    <div class="tab on" data-v="funnel">📊 Funnel</div>
-    <div class="tab" data-v="stories">🎞️ Stories <span class="cnt" id="c-stories">0</span></div>
-    <div class="tab" data-v="cameras">📷 Camera Tracker <span class="cnt" id="c-cameras">0</span></div>
-    <div class="tab" data-v="deliverables">✂️ Deliverables <span class="cnt" id="c-deliverables">0</span></div>
-    <div class="tab" data-v="rollout">🗓️ Rollout Calendar</div>
+    <div class="tab on" data-v="pipeline">Pipeline</div>
+    <div class="tab" data-v="cameras">Cameras</div>
+    <div class="tab" data-v="deliverables">Deliverables</div>
   </div>
 
-  <!-- FUNNEL -->
-  <div class="view on" id="v-funnel">
-    <p class="viewintro"><b>Not every camera makes it — and that's the point to measure.</b> Thousands of cameras have gone out; ~60 became episodes. Cameras leak out of the funnel at two places: they <b>never come back</b> (user error, lost interest, lost mail), or they <b>come back but don't hit</b>. Tracking the conversion turns "we hand out a lot of cameras" into the numbers that actually run the business — return rate, hit rate, and how many cameras it really takes to make one episode.</p>
-    <div class="funnelwrap">
-      <div class="fbars" id="funnelbars"></div>
-      <div class="kpis" id="funnelkpis"></div>
-    </div>
-    <div class="planner">
-      <div class="ph">↩ Work backwards from a content target</div>
-      <div class="pbody">
-        To publish <input type="number" id="epTarget" value="40" min="1" /> episodes at the current end-to-end conversion, plan to distribute <span id="plannerOut">—</span>.
-        <div class="pnote">This is how a lean team sizes distribution against a content calendar instead of guessing — and why lifting return rate by even a few points meaningfully lowers the cameras (and cost) per episode.</div>
-      </div>
-    </div>
-    <div class="callout">📊 <b>What this reframes:</b> the camera tracker isn't "get every camera back" — that's impossible. It's <span class="accent">maximize return rate</span> on the ones worth chasing, and <span class="accent">triage returns fast</span> so film isn't sitting undeveloped. Every point of return rate is real episodes recovered from money already spent. <span style="color:var(--muted-2)">Funnel figures are illustrative (trailing ~12 months).</span></div>
-  </div>
-
-  <!-- STORIES -->
-  <div class="view" id="v-stories">
-    <p class="viewintro"><b>Tier 1 — the story pipeline.</b> Only <b>greenlit</b> subjects live on this board — the ones that returned <em>and</em> hit. Runs once per subject: source → in-person handoff (itself footage) → subject shoots → camera mailed back → develop &amp; scan → assets ready. Optional <span class="tag int" style="text-transform:none">interview</span> modules attach to some stories and unlock the essay/long-form formats downstream.</p>
-    <div class="board" id="storyboard"></div>
-    <div id="dnpwrap" class="dnpwrap">
-      <div class="dnph">Did not proceed <span id="c-dnp"></span></div>
-      <div class="dnp" id="dnp"></div>
+  <div class="view on" id="v-pipeline">
+    <p class="note"><b style="color:var(--accent)">Brand</b> stories carry a deadline that can't slip. <b>Discovery</b> stories are exploratory — the <em>Review</em> stage is the creative call on whether the photos and story are strong enough to pursue.</p>
+    <div class="board" id="board"></div>
+    <div class="np">
+      <div class="nph">Not pursued <span id="npn"></span></div>
+      <div class="npgrid" id="npgrid"></div>
     </div>
   </div>
 
-  <!-- CAMERAS -->
   <div class="view" id="v-cameras">
-    <p class="viewintro"><b>The one leg they can't control.</b> Handoff is in person, so there's no outbound shipping — the only risk is the <b>return mail</b> from a stranger, sometimes abroad. This view is return-assurance: who's holding a camera, how long, and who needs a nudge. Overdue is flagged automatically once a camera passes its expected-return window — the kind of alert Airtable can't do on its own.</p>
-    <table>
-      <thead><tr><th>Camera</th><th>Subject / holder</th><th>Location</th><th>Handed off</th><th>Days out</th><th>Return status</th><th></th></tr></thead>
-      <tbody id="cameratable"></tbody>
-    </table>
-    <div class="callout">📷 <b>Why this matters:</b> at ~<span class="accent">$100–150K</span> of value riding on each episode, a single camera lost in the mail is a five-to-six-figure event. Right now that risk lives in a group chat. <b>This makes the overdue camera impossible to forget.</b></div>
+    <p class="note">Handoff is in person, so the only risk is the return mail. Overdue cameras flag automatically once past the return window — no one has to remember.</p>
+    <table><thead><tr><th>Camera</th><th>Holder</th><th>Location</th><th>Out</th><th>Status</th><th></th></tr></thead><tbody id="camtable"></tbody></table>
   </div>
 
-  <!-- DELIVERABLES -->
   <div class="view" id="v-deliverables">
-    <p class="viewintro"><b>Tier 2 — the deliverable fan-out.</b> Once a story hits <b>assets ready</b>, it spawns a card per format. Each moves on its own edit → review → schedule → post track, with <b>format-aware gates</b>: long-form YouTube needs owned/cleared music to monetize; a Substack essay needs interview quotes. The board flags a deliverable that's scheduled without its prerequisite met.</p>
+    <p class="note">Brand deals ship a committed set of cuts; strong discovery stories fan out too. A gate flags any cut missing what it needs — cleared music for long-form, interview quotes for an essay.</p>
     <div class="board" id="delivboard"></div>
-    <div class="callout">✂️ One hard-won subject → <b>up to 5 cuts across 3 platforms + 2 formats.</b> The short-form fan-out already earns ~3× reach (same cut on YouTube + TikTok + Instagram). Long-form &amp; Substack are the <span class="accent">roadmap</span> axis — the same "one subject, many outputs" motion, extended.</div>
-  </div>
-
-  <!-- ROLLOUT -->
-  <div class="view" id="v-rollout">
-    <p class="viewintro"><b>The rollout calendar.</b> One subject fuels ~2 weeks of content when you stagger the drops instead of dumping them. Short-form first to drive discovery, then Shorts, then the long-form cut, then the Substack essay to capture the audience the short-form sent. For a team that spends <b>months</b> earning each subject, this is how you squeeze maximum output from every one.</p>
-    <div class="calwrap">
-      <div class="cal">
-        <div class="caldays" id="caldays"></div>
-        <div id="calrows"></div>
-      </div>
-    </div>
-    <div class="legend">
-      <span><i style="background:var(--ink)"></i> TikTok</span>
-      <span><i style="background:var(--bad)"></i> YouTube short</span>
-      <span><i style="background:var(--purple)"></i> Instagram Reel</span>
-      <span><i style="background:var(--blue)"></i> YouTube long-form</span>
-      <span><i style="background:var(--accent)"></i> Substack essay</span>
-    </div>
   </div>
 </div>
 
 <script>
-// ---- helpers
-const today = new Date(2026,6,21); // Jul 21 2026 (matches session date)
-const dayMs=864e5;
-const addDays=(d,n)=>new Date(d.getTime()+n*dayMs);
-const daysBetween=(a,b)=>Math.round((b-a)/dayMs);
-const fmtDate=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const today=new Date(2026,6,21);
+const dayMs=864e5, addDays=(d,n)=>new Date(d.getTime()+n*dayMs), fmtDate=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const RETURN_WINDOW=30, LAPSE_WINDOW=75;
 
-// ---- seed data (illustrative; real subjects echo LoF's actual episodes)
-const STORY_STAGES=[
-  {id:'sourced',  name:'Sourced',        dot:'#a89e8e'},
-  {id:'handoff',  name:'Handoff',        dot:'#4a6b86'},
-  {id:'shooting', name:'Shooting',       dot:'#cf8a3c'},
-  {id:'returning',name:'Camera returning',dot:'#b06f27'},
-  {id:'develop',  name:'Developing',     dot:'#6d5b8c'},
-  {id:'assets',   name:'Assets ready',   dot:'#3f7d54'},
-  {id:'post',     name:'In post',        dot:'#3f7d54'},
-  {id:'live',     name:'Published',      dot:'#2f6b45'},
+const STAGES=[
+  {id:'sourced',name:'Sourced'},{id:'shooting',name:'Shooting'},{id:'developing',name:'Developing'},
+  {id:'review',name:'Review'},{id:'editing',name:'Editing'},{id:'scheduled',name:'Scheduled'},{id:'published',name:'Published'},
 ];
 const FORMATS={
-  tiktok:{label:'TikTok',color:'#14110d',off:0},
-  ytshort:{label:'YT Short',color:'#cf4230',off:2},
-  reel:{label:'IG Reel',color:'#6d5b8c',off:0},
-  ytlong:{label:'YT long-form',color:'#4a6b86',off:7,needs:'music'},
-  substack:{label:'Substack essay',color:'#cf8a3c',off:10,needs:'interview'},
+  tiktok:{label:'TikTok',c:'#1c1a17'},reel:{label:'IG Reel',c:'#6d5b8c'},ytshort:{label:'YT Short',c:'#c14631'},
+  ytlong:{label:'YT long-form',c:'#4a6b86',needs:'music'},substack:{label:'Substack essay',c:'#b8702a',needs:'interview'},
 };
 
 const stories=[
-  {id:'S1',subj:'Élodie',desc:'Provence farmer',loc:'🇫🇷 South of France',stage:'post',
+  // brand — deadline driven
+  {id:'B1',subj:'Ray-Ban × City Nights',desc:'brand deal',loc:'New York',type:'brand',deadline:9,stage:'editing',
+   camera:{id:'LOF-055',handoff:-24,returned:true},interview:'written',
+   deliverables:[{fmt:'tiktok',status:'editing'},{fmt:'reel',status:'editing'},{fmt:'ytshort',status:'review'}]},
+  {id:'B2',subj:'Amex × A Day Out',desc:'brand deal',loc:'Los Angeles',type:'brand',deadline:23,stage:'shooting',
+   camera:{id:'LOF-056',handoff:-8,returned:false},interview:null,deliverables:[]},
+  // discovery — quality gated
+  {id:'D1',subj:'Élodie',desc:'Provence farmer',loc:'South of France',type:'organic',stage:'editing',
    camera:{id:'LOF-047',handoff:-41,returned:true},interview:'written',
-   deliverables:[
-     {fmt:'tiktok',status:'scheduled'},{fmt:'reel',status:'scheduled'},
-     {fmt:'ytshort',status:'editing'},{fmt:'ytlong',status:'editing',musicCleared:false},
-     {fmt:'substack',status:'todo'}]},
-  {id:'S2',subj:'Marco & Lena',desc:'couple on a trip',loc:'🇮🇹 Rome → Paris',stage:'returning',
-   camera:{id:'LOF-051',handoff:-34,returned:false},interview:null,deliverables:[]},
-  {id:'S3',subj:'Ingrid',desc:'alpine woodworker',loc:'🇨🇭 Swiss Alps',stage:'live',
+   deliverables:[{fmt:'tiktok',status:'scheduled'},{fmt:'ytshort',status:'editing'},{fmt:'ytlong',status:'editing',musicCleared:false},{fmt:'substack',status:'todo'}]},
+  {id:'D2',subj:'Ingrid',desc:'alpine woodworker',loc:'Swiss Alps',type:'organic',stage:'published',
    camera:{id:'LOF-039',handoff:-72,returned:true},interview:'virtual',
-   deliverables:[
-     {fmt:'tiktok',status:'live'},{fmt:'reel',status:'live'},{fmt:'ytshort',status:'live'},
-     {fmt:'ytlong',status:'live',musicCleared:true},{fmt:'substack',status:'live'}]},
-  {id:'S4',subj:'Diego',desc:'skateboarder',loc:'🇨🇴 Medellín',stage:'shooting',
-   camera:{id:'LOF-054',handoff:-26,returned:false},interview:null,deliverables:[]},
-  {id:'S5',subj:'Night Out Vol. 12',desc:'strangers downtown',loc:'🇺🇸 New York',stage:'develop',
-   camera:{id:'LOF-052',handoff:-19,returned:true},interview:null,
-   deliverables:[]},
-  {id:'S6',subj:'Amara',desc:'fado singer',loc:'🇵🇹 Lisbon',stage:'sourced',
-   camera:null,interview:null,deliverables:[]},
-  {id:'S7',subj:'The Tanaka family',desc:'multi-gen home',loc:'🇯🇵 Kyoto',stage:'assets',
-   camera:{id:'LOF-049',handoff:-58,returned:true},interview:null,
-   deliverables:[
-     {fmt:'tiktok',status:'todo'},{fmt:'reel',status:'todo'},{fmt:'ytshort',status:'todo'},
-     {fmt:'ytlong',status:'todo',musicCleared:false},{fmt:'substack',status:'todo'}]},
+   deliverables:[{fmt:'tiktok',status:'live'},{fmt:'reel',status:'live'},{fmt:'ytlong',status:'live',musicCleared:true},{fmt:'substack',status:'live'}]},
+  {id:'D3',subj:'Diego',desc:'skateboarder',loc:'Medellín',type:'organic',stage:'shooting',
+   camera:{id:'LOF-054',handoff:-19,returned:false},interview:null,deliverables:[]},
+  {id:'D4',subj:'Marco & Lena',desc:'couple on a trip',loc:'Rome → Paris',type:'organic',stage:'shooting',
+   camera:{id:'LOF-051',handoff:-38,returned:false},interview:null,deliverables:[]},
+  {id:'D5',subj:'Night Out Vol. 12',desc:'strangers downtown',loc:'New York',type:'organic',stage:'developing',
+   camera:{id:'LOF-052',handoff:-14,returned:true},interview:null,deliverables:[]},
+  {id:'D6',subj:'The Tanaka family',desc:'multi-gen home',loc:'Kyoto',type:'organic',stage:'review',
+   camera:{id:'LOF-049',handoff:-52,returned:true},interview:null,deliverables:[]},
+  {id:'D7',subj:'Amara',desc:'fado singer',loc:'Lisbon',type:'organic',stage:'sourced',camera:null,interview:null,deliverables:[]},
+  // not pursued
+  {id:'X1',subj:'Priya',desc:'street chef',loc:'Mumbai',type:'organic',stage:'review',
+   camera:{id:'LOF-046',handoff:-46,returned:true},interview:null,deliverables:[],outcome:'weak'},
+  {id:'X2',subj:'Callum',desc:'Dublin busker',loc:'Dublin',type:'organic',stage:'shooting',
+   camera:{id:'LOF-044',handoff:-92,returned:false},interview:null,deliverables:[],outcome:'lapsed'},
 ];
 
-// subjects that exited the funnel (illustrative examples of the two leak points)
-stories.push(
-  {id:'S8',subj:'Callum',desc:'Dublin busker',loc:'🇮🇪 Dublin',stage:'shooting',
-   camera:{id:'LOF-044',handoff:-96,returned:false},interview:null,deliverables:[],outcome:'lapsed'},
-  {id:'S9',subj:'Priya',desc:'street chef',loc:'🇮🇳 Mumbai',stage:'develop',
-   camera:{id:'LOF-046',handoff:-50,returned:true},interview:null,deliverables:[],outcome:'shelved'},
-);
+function camState(c,s){
+  if(!c) return null;
+  const out=-c.handoff;
+  if(c.returned) return {label:'received',cls:'',out};
+  if(out>LAPSE_WINDOW||s.outcome==='lapsed') return {label:'lapsed',cls:'late',out};
+  if(out>RETURN_WINDOW) return {label:out+'d overdue',cls:'late',out};
+  return {label:out+'d out',cls:'out',out};
+}
 
-// aggregate funnel (illustrative, trailing ~12 months)
-const FUNNEL={distributed:420, returned:189, greenlit:34, published:31};
-const RETURN_WINDOW=30; // days a camera can be out before overdue
-const LAPSE_WINDOW=75;  // days out before a camera is presumed gone (write-off)
-
-// ---- render: stories board
-function renderStories(){
-  const b=document.getElementById('storyboard'); b.innerHTML='';
+function renderPipeline(){
+  const b=document.getElementById('board');b.innerHTML='';
   const active=stories.filter(s=>!s.outcome);
-  STORY_STAGES.forEach(st=>{
+  STAGES.forEach(st=>{
     const inCol=active.filter(s=>s.stage===st.id);
-    const col=document.createElement('div'); col.className='col';
-    col.innerHTML=`<div class="col-h"><span class="dot" style="background:${st.dot}"></span>${st.name}<span class="n">${inCol.length}</span></div>`;
-    inCol.forEach(s=>col.appendChild(storyCard(s)));
+    const col=document.createElement('div');col.className='col';
+    col.innerHTML=`<div class="colh">${st.name}<span class="n">${inCol.length}</span></div>`;
+    inCol.forEach(s=>col.appendChild(card(s)));
     b.appendChild(col);
   });
-  document.getElementById('c-stories').textContent=active.length;
-  // did-not-proceed strip
   const dead=stories.filter(s=>s.outcome);
-  document.getElementById('c-dnp').textContent=dead.length;
-  document.getElementById('dnp').innerHTML=dead.map(s=>{
-    const reason=s.outcome==='lapsed'
-      ? '⊘ camera never returned — written off'
-      : '▢ returned but didn\'t hit — shelved';
-    return `<div class="dnpcard ${s.outcome}"><b>${s.subj}</b><div class="loc2">${s.loc} · ${s.desc}</div><em>${reason}</em></div>`;
+  document.getElementById('npn').textContent=dead.length;
+  document.getElementById('npgrid').innerHTML=dead.map(s=>{
+    const r=s.outcome==='weak'?'Story not strong enough':'Camera never returned';
+    return `<div class="npc"><b>${s.subj}</b> · ${s.loc}<div class="r">${r}</div></div>`;
   }).join('');
 }
-
-function renderFunnel(){
-  const f=FUNNEL;
-  const stages=[
-    {k:'Cameras distributed',v:f.distributed,note:'handed out — individuals &amp; batches',c:'#4a6b86'},
-    {k:'Film returned',v:f.returned,note:'mailed back to the studio',c:'#cf8a3c'},
-    {k:'Greenlit',v:f.greenlit,note:'reviewed &amp; worth producing',c:'#6d5b8c'},
-    {k:'Published',v:f.published,note:'made it to air',c:'#3f7d54'},
-  ];
-  const max=f.distributed;
-  document.getElementById('funnelbars').innerHTML=stages.map((s,i)=>{
-    const conv=i>0?Math.round(s.v/stages[i-1].v*100):null;
-    return `<div class="frow"><div class="fk">${s.k}<small>${s.note}</small></div>
-      <div class="ftrack"><div class="ffill" style="width:${(s.v/max*100).toFixed(1)}%;background:${s.c}">${s.v}</div></div>
-      <div class="fconv">${conv!==null?'↓ '+conv+'%':'—'}</div></div>`;
-  }).join('');
-  const kpis=[
-    [Math.round(f.returned/f.distributed*100)+'%','Return rate','of cameras come back'],
-    [Math.round(f.greenlit/f.returned*100)+'%','Hit rate','of returns worth producing'],
-    [(f.distributed/f.published).toFixed(1),'Cameras / episode','true top-of-funnel cost'],
-    [(f.published/f.distributed*100).toFixed(1)+'%','End-to-end','distributed → published'],
-  ];
-  document.getElementById('funnelkpis').innerHTML=kpis.map(([v,n,k])=>
-    `<div class="kpi"><div class="kv">${v}</div><div class="kn">${n}</div><div class="kk">${k}</div></div>`).join('');
-  updatePlanner();
-}
-function updatePlanner(){
-  const target=parseInt(document.getElementById('epTarget').value)||0;
-  const e2e=FUNNEL.published/FUNNEL.distributed;
-  const need=e2e>0?Math.ceil(target/e2e):0;
-  document.getElementById('plannerOut').innerHTML=`≈ <b>${need.toLocaleString()}</b> cameras`;
-}
-function storyCard(s){
-  const el=document.createElement('div'); el.className='card';
-  let cam='';
-  if(s.camera){
-    const out=-s.camera.handoff;
-    const late=!s.camera.returned && out>RETURN_WINDOW;
-    cam=`<span class="tag cam ${late?'late':''}">${s.camera.returned?'✓ '+s.camera.id:s.camera.id+' · '+out+'d out'}</span>`;
-  }
-  const intv=s.interview?`<span class="tag int">interview: ${s.interview}</span>`:'';
-  const dlv=s.deliverables.length?`<span class="tag dlv">${s.deliverables.length} cuts</span>`:'';
-  el.innerHTML=`<div class="subj">${s.subj}</div><div class="loc">${s.loc} · <span style="color:var(--muted-2)">${s.desc}</span></div>
-    <div class="meta">${cam}${intv}${dlv}</div>`;
-  // format-aware pre-flag on story if it targets essay/long-form without interview
+function card(s){
+  const el=document.createElement('div');el.className='card';
+  const type=s.type==='brand'?`<span class="chip brand">${s.desc}</span>`:`<span class="chip">discovery</span>`;
+  let due='';
+  if(s.type==='brand'&&s.deadline!=null){const c=s.deadline<3?'bad':s.deadline<7?'warn':'';due=`<span class="chip due ${c}">⏱ ${s.deadline<0?'overdue':'due '+s.deadline+'d'}</span>`;}
+  const cs=camState(s.camera,s);
+  const cam=cs?`<span class="chip cam ${cs.cls}">${s.camera.id} · ${cs.label}</span>`:'';
+  el.innerHTML=`<div class="subj">${s.subj}</div><div class="loc">${s.loc}${s.type==='brand'?'':' · '+s.desc}</div>
+    <div class="chips">${type}${due}${cam}</div>`;
   return el;
 }
 
-// ---- render: camera table
 function renderCameras(){
-  const t=document.getElementById('cameratable'); t.innerHTML='';
+  const t=document.getElementById('camtable');t.innerHTML='';
   const cams=stories.filter(s=>s.camera).map(s=>({s,c:s.camera}))
-    .sort((a,b)=> (a.c.returned?1:0)-(b.c.returned?1:0) || (a.c.handoff-b.c.handoff));
+    .sort((a,b)=>(a.c.returned?1:0)-(b.c.returned?1:0)||a.c.handoff-b.c.handoff);
   cams.forEach(({s,c})=>{
-    const out=-c.handoff;
-    const expReturn=addDays(today,c.handoff+RETURN_WINDOW);
-    const lapsed=!c.returned && (out>LAPSE_WINDOW || s.outcome==='lapsed');
-    const late=!c.returned && !lapsed && out>RETURN_WINDOW;
-    const warn=!c.returned && !lapsed && out>RETURN_WINDOW-7 && out<=RETURN_WINDOW;
-    let status;
-    if(c.returned){status='<span class="statuspill" style="background:rgba(63,125,84,.12);color:var(--good)"><span class="d" style="background:var(--good)"></span>Received</span>';}
-    else if(lapsed){status='<span class="statuspill" style="background:rgba(20,17,13,.08);color:var(--muted)"><span class="d" style="background:var(--muted-2)"></span>Lapsed · written off</span>';}
-    else if(late){status='<span class="statuspill" style="background:rgba(207,66,48,.12);color:var(--bad)"><span class="d" style="background:var(--bad)"></span>Overdue</span>';}
-    else{status='<span class="statuspill" style="background:rgba(201,133,43,.14);color:var(--warn)"><span class="d" style="background:var(--warn)"></span>With subject</span>';}
-    const tr=document.createElement('tr'); if(late)tr.className='late'; if(lapsed)tr.style.opacity='.6';
-    const action = c.returned ? '—'
-      : lapsed ? '<span style="font-size:11px;color:var(--muted-2);font-family:var(--mono)">no longer chasing</span>'
-      : '<button class="nudge">✉︎ Nudge return</button>';
-    tr.innerHTML=`<td><span class="camid">${c.id}</span></td>
-      <td style="font-weight:600">${s.subj}</td>
-      <td style="color:var(--muted)">${s.loc}</td>
-      <td style="color:var(--muted);font-family:var(--mono);font-size:12px">${fmtDate(addDays(today,c.handoff))}</td>
-      <td><span class="daysout ${late?'late':warn?'warn':''}">${out}d</span></td>
-      <td>${status}${late?` <span style="font-size:11px;color:var(--bad)">· due ${fmtDate(expReturn)}</span>`:''}</td>
-      <td style="text-align:right">${action}</td>`;
+    const cs=camState(c,s),out=cs.out;
+    const lapsed=cs.label==='lapsed',late=cs.cls==='late'&&!lapsed;
+    let pill;
+    if(c.returned) pill=`<span class="pill" style="background:#eef4ef;color:var(--good)"><span class="d" style="background:var(--good)"></span>Received</span>`;
+    else if(lapsed) pill=`<span class="pill" style="background:#f0eee9;color:var(--faint)"><span class="d" style="background:var(--faint)"></span>Lapsed · written off</span>`;
+    else if(late) pill=`<span class="pill" style="background:#f8e6e2;color:var(--bad)"><span class="d" style="background:var(--bad)"></span>Overdue · due ${fmtDate(addDays(today,c.handoff+RETURN_WINDOW))}</span>`;
+    else pill=`<span class="pill" style="background:#f6eddb;color:var(--warn)"><span class="d" style="background:var(--warn)"></span>With subject</span>`;
+    const act=c.returned?'—':lapsed?'<span style="font-size:11.5px;color:var(--faint)">no longer chasing</span>':'<button class="btn">Nudge</button>';
+    const tr=document.createElement('tr');if(lapsed)tr.style.opacity='.6';
+    tr.innerHTML=`<td><span class="camid">${c.id}</span></td><td style="font-weight:600">${s.subj}</td>
+      <td style="color:var(--muted)">${s.loc}</td><td><span class="days ${late?'late':out>RETURN_WINDOW-7&&!c.returned&&!lapsed?'warn':''}">${out}d</span></td>
+      <td>${pill}</td><td style="text-align:right">${act}</td>`;
     t.appendChild(tr);
   });
-  document.getElementById('c-cameras').textContent=cams.filter(x=>!x.c.returned && !(-x.c.handoff>LAPSE_WINDOW || x.s.outcome==='lapsed')).length;
-  t.querySelectorAll('.nudge').forEach(b=>b.onclick=()=>{b.textContent='✓ Nudge sent';b.classList.add('done');});
+  t.querySelectorAll('.btn').forEach(b=>b.onclick=()=>{b.textContent='Sent ✓';b.classList.add('done');});
 }
 
-// ---- render: deliverables board
-const DELIV_STAGES=[
-  {id:'todo',name:'To cut',dot:'#a89e8e'},
-  {id:'editing',name:'Editing',dot:'#cf8a3c'},
-  {id:'review',name:'Review',dot:'#6d5b8c'},
-  {id:'scheduled',name:'Scheduled',dot:'#4a6b86'},
-  {id:'live',name:'Live',dot:'#3f7d54'},
-];
+const DSTAGES=[{id:'todo',name:'To cut'},{id:'editing',name:'Editing'},{id:'review',name:'Review'},{id:'scheduled',name:'Scheduled'},{id:'live',name:'Live'}];
 function renderDeliverables(){
-  const b=document.getElementById('delivboard'); b.innerHTML='';
-  const all=[];
-  stories.forEach(s=>s.deliverables.forEach(d=>all.push({s,d})));
-  DELIV_STAGES.forEach(st=>{
+  const b=document.getElementById('delivboard');b.innerHTML='';
+  const all=[];stories.forEach(s=>s.deliverables.forEach(d=>all.push({s,d})));
+  DSTAGES.forEach(st=>{
     const inCol=all.filter(x=>x.d.status===st.id);
-    const col=document.createElement('div'); col.className='col';
-    col.innerHTML=`<div class="col-h"><span class="dot" style="background:${st.dot}"></span>${st.name}<span class="n">${inCol.length}</span></div>`;
-    inCol.forEach(({s,d})=>col.appendChild(delivCard(s,d)));
+    const col=document.createElement('div');col.className='col';
+    col.innerHTML=`<div class="colh">${st.name}<span class="n">${inCol.length}</span></div>`;
+    inCol.forEach(({s,d})=>col.appendChild(dcard(s,d)));
     b.appendChild(col);
   });
-  document.getElementById('c-deliverables').textContent=all.length;
 }
-function delivCard(s,d){
-  const f=FORMATS[d.fmt];
-  const el=document.createElement('div'); el.className='card';
-  // format-aware gate
+function dcard(s,d){
+  const f=FORMATS[d.fmt];const el=document.createElement('div');el.className='card dcard';
   let flag='';
-  if(f.needs==='music' && d.status!=='todo' && d.musicCleared===false){
-    flag=`<div class="flag">⚠ music not cleared — will be claimed / demonetized on long-form</div>`;
-  } else if(f.needs==='music' && d.musicCleared){
-    flag=`<div class="flag ok">✓ music cleared for monetization</div>`;
-  } else if(f.needs==='interview'){
-    if(s.interview){flag=`<div class="flag ok">✓ ${s.interview} interview captured — quotes ready</div>`;}
-    else{flag=`<div class="flag">⚠ essay needs quotes — no interview attached to this story</div>`;}
-  }
-  el.innerHTML=`<div class="subj" style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:3px;background:${f.color};display:inline-block"></span>${f.label}</div>
-    <div class="loc">${s.subj} · <span style="color:var(--muted-2)">${s.loc.replace(/^[^ ]+ /,'')}</span></div>${flag}`;
+  if(f.needs==='music'&&d.status!=='todo'&&d.musicCleared===false) flag=`<div class="flag bad">⚠ music not cleared</div>`;
+  else if(f.needs==='music'&&d.musicCleared) flag=`<div class="flag ok">✓ music cleared</div>`;
+  else if(f.needs==='interview'){flag=s.interview?`<div class="flag ok">✓ interview captured</div>`:`<div class="flag bad">⚠ essay needs interview quotes</div>`;}
+  el.innerHTML=`<div class="fmt"><span class="sw" style="background:${f.c}"></span>${f.label}</div><div class="sm">${s.subj}${s.type==='brand'?' · '+s.desc:''}</div>${flag}`;
   return el;
 }
 
-// ---- render: rollout calendar (uses stories with deliverables, anchored to a story "assets ready" day)
-function renderRollout(){
-  const days=document.getElementById('caldays'); days.innerHTML='<div>Story</div>';
-  // 14-day window starting a few days back
-  const start=addDays(today,-3);
-  for(let i=0;i<14;i++){const d=addDays(start,i);days.innerHTML+=`<div>${d.getDate()}<br>${d.toLocaleDateString('en-US',{weekday:'narrow'})}</div>`;}
-  const rows=document.getElementById('calrows'); rows.innerHTML='';
-  // pick stories that have a fan-out; anchor day0 = the story's planned short-form drop
-  const anchors={S1:1,S7:5,S3:-2}; // day offset from window start for each story's day0
-  Object.keys(anchors).forEach(sid=>{
-    const s=stories.find(x=>x.id===sid); if(!s)return;
-    const row=document.createElement('div'); row.className='calrow';
-    row.innerHTML=`<div class="storyname">${s.subj}<small>${s.loc}</small></div>`+
-      Array.from({length:14}).map((_,i)=>`<div class="calcell" data-i="${i}"></div>`).join('');
-    rows.appendChild(row);
-    const cells=row.querySelectorAll('.calcell');
-    s.deliverables.forEach(d=>{
-      const f=FORMATS[d.fmt];
-      const day=anchors[sid]+f.off;
-      if(day<0||day>=14)return;
-      const cell=cells[day]; if(!cell)return;
-      const drop=document.createElement('div'); drop.className='drop';
-      drop.style.background=f.color; drop.style.left='3px'; drop.style.right='3px';
-      drop.textContent=f.label.replace('YouTube','YT').replace(' essay','');
-      cell.appendChild(drop);
-    });
-  });
-}
-
-// ---- tabs
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
-  t.classList.add('on');
-  document.getElementById('v-'+t.dataset.v).classList.add('on');
+  t.classList.add('on');document.getElementById('v-'+t.dataset.v).classList.add('on');
 });
-
-document.getElementById('epTarget').oninput=updatePlanner;
-renderFunnel(); renderStories(); renderCameras(); renderDeliverables(); renderRollout();
+renderPipeline();renderCameras();renderDeliverables();
 </script>
 </body>
 </html>
