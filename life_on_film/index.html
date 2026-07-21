@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Life on Film — Ops Prototypes</title>
+<style>
+  :root{
+    --ink:#14110d; --ink-2:#1e1a14; --paper:#f6f2ea; --paper-2:#efe8db;
+    --card:#fffdf8; --line:rgba(20,17,13,.12); --line-2:rgba(20,17,13,.07);
+    --muted:#8b8173; --muted-2:#a89e8e; --accent:#cf8a3c; --accent-deep:#b06f27;
+    --good:#3f7d54; --blue:#4a6b86; --purple:#6d5b8c;
+    --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
+    --sans:-apple-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.55}
+  a{color:inherit;text-decoration:none}
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.04;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+
+  /* hero */
+  .hero{background:var(--ink);color:var(--paper);position:relative;z-index:2;overflow:hidden}
+  .hero .sprocket{position:absolute;top:0;bottom:0;width:26px;background-image:radial-gradient(circle,rgba(246,242,234,.14) 4px,transparent 4.5px);background-size:26px 30px;background-position:center}
+  .hero .sprocket.l{left:0} .hero .sprocket.r{right:0}
+  .hero-in{max-width:940px;margin:0 auto;padding:60px 48px 52px;position:relative}
+  .ey{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:44px;line-height:1.08;letter-spacing:-.015em;margin:16px 0 14px}
+  .hero h1 em{font-style:italic;color:var(--accent)}
+  .hero p{font-size:16px;color:#d9d2c5;max-width:660px}
+  .hero .by{margin-top:22px;font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+
+  .wrap{max-width:940px;margin:0 auto;padding:0 48px;position:relative;z-index:2}
+  @media(max-width:640px){.hero-in{padding:44px 30px}.wrap{padding:0 22px}.hero h1{font-size:32px}}
+
+  /* thesis strip */
+  .thesis{margin:-26px auto 0;position:relative;z-index:3}
+  .thesis .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;box-shadow:0 8px 30px rgba(20,17,13,.09)}
+  .thesis .lab{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep);margin-bottom:8px}
+  .thesis p{margin:0;font-family:var(--serif);font-size:19px;line-height:1.45}
+  .thesis p b{color:var(--accent-deep);font-weight:600}
+  .stats{display:flex;flex-wrap:wrap;gap:26px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-2)}
+  .stat .n{font-family:var(--serif);font-size:22px;font-weight:600}
+  .stat .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+  .sec{padding:48px 0 8px}
+  .sec h2{font-family:var(--serif);font-size:15px;font-weight:600;letter-spacing:.02em;color:var(--muted);text-transform:uppercase;font-variant:small-caps;margin:0 0 6px}
+  .sec .lead{font-size:15px;color:var(--muted);max-width:640px;margin:0 0 22px}
+
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:760px){.tools{grid-template-columns:1fr}}
+  .tool{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:.15s;position:relative}
+  .tool:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 26px rgba(20,17,13,.08)}
+  .tool .top{padding:18px 20px 0;display:flex;align-items:flex-start;gap:12px}
+  .tool .ic{font-size:26px;line-height:1}
+  .tool .st{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(63,125,84,.13);color:var(--good)}
+  .tool h3{font-family:var(--serif);font-size:22px;font-weight:600;margin:14px 20px 6px}
+  .tool .desc{padding:0 20px;color:var(--muted);font-size:13.5px}
+  .tool .tags{padding:14px 20px 18px;display:flex;flex-wrap:wrap;gap:6px}
+  .tt{font-family:var(--mono);font-size:10px;letter-spacing:.03em;text-transform:uppercase;background:var(--paper-2);color:var(--muted);padding:3px 8px;border-radius:6px}
+  .tool .go{padding:12px 20px;border-top:1px solid var(--line-2);font-size:13px;font-weight:600;color:var(--accent-deep);display:flex;align-items:center;gap:6px}
+  .tool:hover .go{gap:10px}
+
+  .road{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  @media(max-width:760px){.road{grid-template-columns:1fr}}
+  .rc{background:transparent;border:1px dashed var(--line);border-radius:12px;padding:16px 18px}
+  .rc .ic{font-size:20px}
+  .rc h4{font-family:var(--serif);font-size:16px;margin:8px 0 4px;font-weight:600}
+  .rc p{font-size:12.5px;color:var(--muted);margin:0}
+  .rc .st{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-top:8px;display:inline-block}
+
+  .how{background:var(--ink);color:#e2dccf;border-radius:14px;padding:26px 30px;margin:12px 0 0}
+  .how h2{color:var(--paper);text-transform:none;font-variant:normal;font-size:19px;margin:0 0 10px}
+  .how p{font-size:14px;color:#cfc7b8;max-width:720px}
+  .how .accent{color:var(--accent)}
+  .how ol{margin:14px 0 0;padding-left:20px;font-size:13.5px;color:#d9d2c5}
+  .how ol li{margin-bottom:6px}
+
+  footer{padding:40px 0 60px;color:var(--muted-2);font-size:12px;font-family:var(--mono)}
+  footer .disc{max-width:680px;line-height:1.6;font-style:italic}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<div class="hero">
+  <div class="sprocket l"></div><div class="sprocket r"></div>
+  <div class="hero-in">
+    <div class="ey">Operations · 0 → 1 · prototypes</div>
+    <h1>Tools for a studio that earns huge reach<br>from a <em>handful of stories.</em></h1>
+    <p>A few working prototypes for how I'd set up Life on Film's operational backbone — built to sit right next to the Airtable + Notion you already use, and to solve the two things that actually break at your scale: <strong style="color:#fff">not dropping six-figure balls</strong>, and <strong style="color:#fff">squeezing more out of every subject you fight to earn.</strong></p>
+    <div class="by">A prospective-role exploration · not affiliated with Life on Film · figures are my estimates from public info</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="thesis">
+    <div class="box">
+      <div class="lab">The operating insight everything is built on</div>
+      <p>You run a <b>low-volume, ultra-high-value</b> business — roughly <b>$900K on ~5 deals and a dozen posts a year.</b> At that scarcity, ops isn't overhead. It's how you stop dropping six-figure balls, and how you turn one hard-won subject into weeks of cross-platform content and a bigger, better-structured deal.</p>
+      <div class="stats">
+        <div class="stat"><div class="n">~$75K</div><div class="k">value per post</div></div>
+        <div class="stat"><div class="n">~$100–150K</div><div class="k">value per brand deal</div></div>
+        <div class="stat"><div class="n">~12M ×3</div><div class="k">reach per platform, per story</div></div>
+        <div class="stat"><div class="n">months</div><div class="k">to earn each subject</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Built &amp; clickable</h2>
+    <p class="lead">Two working prototypes. Real logic, seeded data, no login — open and play with them.</p>
+    <div class="tools">
+      <a class="tool" href="camera_content_flow/index.html">
+        <div class="top"><span class="ic">🎞️</span><span class="st">● working demo</span></div>
+        <h3>Camera &amp; Content Flow</h3>
+        <div class="desc">The end-to-end production pipeline as a two-tier graph: a camera-return tracker that makes the overdue camera impossible to forget, feeding a multi-format deliverable fan-out and a staggered rollout calendar.</div>
+        <div class="tags"><span class="tt">camera tracking</span><span class="tt">idea→post</span><span class="tt">format gates</span><span class="tt">rollout calendar</span></div>
+        <div class="go">Open the pipeline →</div>
+      </a>
+      <a class="tool" href="deal_configurator/index.html">
+        <div class="top"><span class="ic">💰</span><span class="st">● working demo</span></div>
+        <h3>Deal Desk</h3>
+        <div class="desc">Price an inbound brand deal on a reach engine, then layer in the value reach doesn't capture — rights, exclusivity, integration depth — and see what you're leaving on the table. A sandbox to pressure-test, not replace, your + CAA's call.</div>
+        <div class="tags"><span class="tt">pricing sandbox</span><span class="tt">rights layers</span><span class="tt">terms summary</span><span class="tt">accountant handoff</span></div>
+        <div class="go">Open the deal desk →</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>On the roadmap</h2>
+    <p class="lead">Scoped, not yet built — where I'd go next once I understood the real workflows.</p>
+    <div class="road">
+      <div class="rc"><div class="ic">📨</div><h4>Public camera-return form</h4><p>A branded "I mailed it back — here's the tracking #" page that closes the return loop and stops the nudges automatically.</p><span class="st">next up</span></div>
+      <div class="rc"><div class="ic">📊</div><h4>Performance analytics</h4><p>Which archetypes, geographies, and formats drive 40M+ vs 20M — ammunition for both creative and brand pitches.</p><span class="st">scoped</span></div>
+      <div class="rc"><div class="ic">📁</div><h4>Subject &amp; rights vault</h4><p>Every stranger, every signed release, every episode they appear in — the compliance backbone for a business built on real people.</p><span class="st">scoped</span></div>
+      <div class="rc"><div class="ic">🧾</div><h4>Per-episode P&amp;L</h4><p>Film, travel, editor hours, talent → margin per story, packaged clean for the accountant handoff.</p><span class="st">scoped</span></div>
+      <div class="rc"><div class="ic">📥</div><h4>Inbound deal pipeline</h4><p>Extend the Deal Desk into a full CRM: inbound → qualified → contracted → delivered → invoiced → paid.</p><span class="st">scoped</span></div>
+      <div class="rc"><div class="ic">🔗</div><h4>Deal → production link</h4><p>A won deal auto-populates the production board with the sold deliverables and their rights obligations.</p><span class="st">scoped</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="how">
+      <h2>How I built these — and how I'd build with you</h2>
+      <p>These are designed to feel like the <span class="accent">Airtable</span> you already live in — linked tables, status views, a calendar — with a zero learning curve. The rule I followed is the one a good ops hire should: <span class="accent">strengthen the current system first, and only reach for code where no-code genuinely can't do it.</span></p>
+      <ol>
+        <li><b>Airtable-native by default</b> — most of the production graph is really a clean schema + views you could rebuild in an afternoon.</li>
+        <li><b>Code only where it earns its keep</b> — overdue-return detection, format-aware clearance gates, the pricing logic, a branded public form. Each is labeled as such in its project plan.</li>
+        <li><b>Honest about what's real</b> — every prototype ships with a project plan listing its assumptions, caveats, and next steps. Numbers are my estimates from public info, meant to be swapped for yours.</li>
+      </ol>
+    </div>
+  </div>
+
+  <footer>
+    <div class="disc">Independent exploration built for a conversation about the founding operations role. Not affiliated with or endorsed by Life on Film. All financial and performance figures are illustrative estimates reverse-engineered from publicly available information and are meant to be replaced with real data.</div>
+  </footer>
+</div>
+</body>
+</html>

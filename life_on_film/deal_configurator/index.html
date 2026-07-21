@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Deal Configurator — Life on Film</title>
+<style>
+  :root{
+    --ink:#14110d; --ink-2:#1e1a14; --paper:#f6f2ea; --paper-2:#efe8db;
+    --card:#fffdf8; --line:rgba(20,17,13,.12); --line-2:rgba(20,17,13,.07);
+    --muted:#8b8173; --muted-2:#a89e8e; --accent:#cf8a3c; --accent-deep:#b06f27;
+    --good:#3f7d54; --warn:#c9852b; --bad:#cf4230; --blue:#4a6b86;
+    --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
+    --sans:-apple-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:inherit}
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+  header.top{background:var(--ink);color:var(--paper);padding:14px 22px;display:flex;align-items:center;gap:14px;position:relative;z-index:2}
+  .brandmark{font-family:var(--serif);font-size:17px;letter-spacing:.02em}
+  .brandmark b{color:var(--accent);font-weight:600}
+  .crumb{margin-left:auto;font-size:12.5px;color:var(--muted-2);font-family:var(--mono)}
+  .crumb a{color:var(--muted-2);text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.25)}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 22px 70px;position:relative;z-index:2}
+  .hd{margin:6px 0 20px}
+  .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep)}
+  h1{font-family:var(--serif);font-weight:600;font-size:30px;margin:8px 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);max-width:720px;font-size:14.5px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .panel-h{padding:13px 16px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;gap:10px;background:var(--paper-2)}
+  .panel-h .t{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .panel-b{padding:16px}
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  label.l{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:7px;letter-spacing:.01em}
+  label.l .hint{font-weight:400;color:var(--muted-2);font-family:var(--mono);font-size:10.5px;margin-left:6px}
+  input[type=text],input[type=number]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-family:var(--sans);font-size:14px;background:#fff;color:var(--ink)}
+  input:focus{outline:2px solid rgba(207,138,60,.4);border-color:var(--accent)}
+  .pills{display:flex;flex-wrap:wrap;gap:7px}
+  .pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer;color:var(--ink-2);transition:.12s;user-select:none;white-space:nowrap}
+  .pill:hover{border-color:var(--accent)}
+  .pill.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .pill .pct{font-family:var(--mono);font-size:10.5px;opacity:.7;margin-left:5px}
+  .plat{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line-2)}
+  .plat:last-child{border-bottom:0}
+  .plat .tog{width:34px;height:20px;border-radius:999px;background:#d8cfbf;position:relative;cursor:pointer;flex:0 0 auto;transition:.15s}
+  .plat .tog.on{background:var(--accent)}
+  .plat .tog::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+  .plat .tog.on::after{left:16px}
+  .plat .nm{font-size:13px;font-weight:600;min-width:96px}
+  .plat .nm small{display:block;font-weight:400;color:var(--muted-2);font-size:10.5px}
+  .plat .reach{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .plat .reach input{width:78px;padding:6px 8px;text-align:right;font-family:var(--mono);font-size:12.5px}
+  .plat .reach span{font-family:var(--mono);font-size:11px;color:var(--muted-2)}
+  .plat.aspir .nm::after{content:"roadmap";font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;background:rgba(74,107,134,.14);color:var(--blue);padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:middle;text-transform:uppercase}
+  .cpmrow{display:flex;align-items:center;gap:12px}
+  .cpmrow input[type=range]{flex:1;accent-color:var(--accent)}
+  .cpmval{font-family:var(--mono);font-size:14px;font-weight:600;min-width:56px;text-align:right}
+  /* results */
+  .result{position:sticky;top:18px}
+  .fee{padding:20px 18px;text-align:center;border-bottom:1px solid var(--line-2)}
+  .fee .lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .fee .amt{font-family:var(--serif);font-size:46px;font-weight:600;letter-spacing:-.02em;margin:2px 0;line-height:1}
+  .fee .range{font-size:12.5px;color:var(--muted)}
+  .bars{padding:16px}
+  .barrow{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:12.5px}
+  .barrow .k{width:118px;flex:0 0 auto;color:var(--ink-2)}
+  .barrow .track{flex:1;height:16px;background:var(--paper-2);border-radius:5px;overflow:hidden}
+  .barrow .fill{height:100%;border-radius:5px;transition:width .25s}
+  .barrow .v{width:74px;text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .seg-reach{background:var(--ink)} .seg-rights{background:var(--accent)}
+  .seg-excl{background:var(--accent-deep)} .seg-term{background:#c8b48f} .seg-other{background:var(--blue)}
+  .gauge{padding:14px 16px;border-top:1px solid var(--line-2);background:var(--paper-2)}
+  .gauge .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .gauge .big{font-family:var(--mono);font-size:20px;font-weight:600}
+  .scale{height:8px;border-radius:5px;background:linear-gradient(90deg,var(--good) 0%,var(--warn) 55%,var(--bad) 100%);position:relative;margin:14px 0 6px}
+  .scale .mk{position:absolute;top:-5px;width:2px;height:18px;background:var(--ink)}
+  .scale .band{position:absolute;top:0;bottom:0;background:rgba(20,17,13,.12);border-left:1px dashed var(--ink);border-right:1px dashed var(--ink)}
+  .scalelab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted-2)}
+  .note{font-size:12px;color:var(--muted);padding:12px 16px;border-top:1px solid var(--line-2);line-height:1.5}
+  .note b{color:var(--ink-2)}
+  .terms{margin-top:22px}
+  .terms .panel-b{font-size:13px}
+  .trow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line-2)}
+  .trow:last-child{border-bottom:0}
+  .trow .tk{color:var(--muted);font-size:12px}
+  .trow .tv{font-weight:600;text-align:right}
+  .handoff{margin-top:14px;background:rgba(74,107,134,.08);border:1px solid rgba(74,107,134,.25);border-radius:9px;padding:12px 14px;font-size:12.5px;color:var(--ink-2)}
+  .handoff .hh{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+  .chip{display:inline-block;font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 7px;margin:2px 3px 0 0}
+  .footexpl{margin-top:26px;background:var(--ink);color:#e8e2d6;border-radius:12px;padding:20px 22px;font-size:13.5px;line-height:1.6}
+  .footexpl h3{font-family:var(--serif);color:var(--paper);margin:0 0 8px;font-size:18px;font-weight:600}
+  .footexpl .accent{color:var(--accent)}
+  .disc{font-size:11.5px;color:var(--muted-2);margin-top:16px;font-style:italic}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<header class="top">
+  <span class="brandmark"><b>◐</b> Life on Film · Ops</span>
+  <span class="crumb"><a href="../index.html">← all tools</a> &nbsp;/&nbsp; deal configurator</span>
+</header>
+
+<div class="wrap">
+  <div class="hd">
+    <div class="kicker">Brand Partnership Pricing</div>
+    <h1>Deal Configurator</h1>
+    <p class="sub">Price an inbound brand integration the way a studio should: a reach-based engine, with the value that reach <em>doesn't</em> capture — rights, exclusivity, integration depth — priced in as explicit layers. Turn a gut-feel number into a defensible ask, and see what you're leaving on the table.</p>
+  </div>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <div class="panel">
+      <div class="panel-h"><span class="t">Inputs · configure the deal</span></div>
+      <div class="panel-b">
+        <div class="field">
+          <label class="l">Brand / inbound inquiry</label>
+          <input type="text" id="brand" value="Ray-Ban" />
+        </div>
+
+        <div class="field">
+          <label class="l">Deliverables &amp; guaranteed reach <span class="hint">same story, fanned across platforms</span></label>
+          <div id="platforms"></div>
+        </div>
+
+        <div class="field">
+          <label class="l">Effective CPM <span class="hint">$ per 1,000 views — blended, editable</span></label>
+          <div class="cpmrow">
+            <input type="range" id="cpm" min="0.5" max="8" step="0.25" value="3" />
+            <span class="cpmval" id="cpmval">$3.00</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="l">Integration depth</label>
+          <div class="pills" id="integration"></div>
+        </div>
+
+        <div class="field">
+          <label class="l">Usage &amp; rights <span class="hint">the most-underpriced layer</span></label>
+          <div class="pills" id="rights"></div>
+        </div>
+
+        <div class="field">
+          <label class="l">Category exclusivity</label>
+          <div class="pills" id="excl"></div>
+        </div>
+
+        <div class="field">
+          <label class="l">License term</label>
+          <div class="pills" id="term"></div>
+        </div>
+
+        <div class="field">
+          <label class="l">Modifiers</label>
+          <div class="pills" id="mods"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div>
+      <div class="panel result">
+        <div class="fee">
+          <div class="lab">Recommended ask</div>
+          <div class="amt" id="fee">$0</div>
+          <div class="range" id="range">negotiation floor — target</div>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="gauge">
+          <div class="row"><span style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Implied CPM (sanity check)</span><span class="big" id="impcpm">$0</span></div>
+          <div class="scale" id="scale">
+            <div class="band" id="mktband" style="left:60%;right:0"></div>
+            <div class="mk" id="mkmk" style="left:0%"></div>
+          </div>
+          <div class="scalelab"><span>$0</span><span>value zone</span><span>$15–40 market</span></div>
+          <div class="note" id="cpmnote"></div>
+        </div>
+        <div class="note" id="leftnote"></div>
+      </div>
+
+      <div class="panel terms">
+        <div class="panel-h"><span class="t">Deal terms summary · hands off to production &amp; billing</span></div>
+        <div class="panel-b">
+          <div id="termslist"></div>
+          <div class="handoff">
+            <div class="hh">→ feeds the production board</div>
+            <div id="handoff"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footexpl">
+    <h3>Why not just price on CPM?</h3>
+    <p>At <span id="explreach" class="accent">~35M</span> guaranteed views, a full <span class="accent">market-rate</span> CPM of $25 would imply <span id="explmkt" class="accent">$875K</span> for a single integration — a number no brand pays for one post. That's the tell: Life on Film isn't renting eyeballs, it's selling <b style="color:#fff">prestige, scarcity, and authenticity</b>. So the engine runs on a lower <em>effective</em> CPM (reach that huge earns a volume discount), and the real value gets added back as the rights and exclusivity layers above. The gap between your implied CPM and the market band <b style="color:#fff">isn't underpricing to fix blindly — it's the premium you capture through the value story and the rights stack.</b></p>
+    <p class="disc">All figures are illustrative estimates reverse-engineered from Life on Film's publicly stated numbers (7-figure revenue, ~90% from brand deals, ~5 deals/yr, ~12M views per platform). Replace the effective CPM and layer percentages with real deal data to calibrate.</p>
+  </div>
+</div>
+
+<script>
+const PLATFORMS = [
+  {id:'yt',   name:'YouTube',        note:'short-form',  reach:12.4, on:true,  aspir:false},
+  {id:'tt',   name:'TikTok',         note:'short-form',  reach:11.5, on:true,  aspir:false},
+  {id:'ig',   name:'Instagram',      note:'reels',       reach:10.8, on:true,  aspir:false},
+  {id:'ytl',  name:'YouTube',        note:'long-form',   reach:2.0,  on:false, aspir:true},
+  {id:'sub',  name:'Substack',       note:'photo essay', reach:0.3,  on:false, aspir:true},
+];
+const INTEGRATION = [
+  {id:'mention', label:'Mention / tag',      mult:0.6},
+  {id:'featured',label:'Featured integration',mult:1.0, def:true},
+  {id:'dedicated',label:'Dedicated episode',  mult:1.4},
+];
+const RIGHTS = [
+  {id:'organic', label:'Organic only',        pct:0},
+  {id:'reposts', label:'Brand reposts',       pct:0.15, def:true},
+  {id:'whitelist',label:'Paid whitelisting',  pct:0.60},
+  {id:'buyout',  label:'Full paid buyout',    pct:1.20},
+];
+const EXCL = [
+  {id:'none', label:'None',            pct:0},
+  {id:'e3',   label:'Category · 3 mo', pct:0.20, def:true},
+  {id:'e6',   label:'Category · 6 mo', pct:0.35},
+  {id:'e12',  label:'Category · 12 mo',pct:0.60},
+];
+const TERM = [
+  {id:'t3',  label:'3 months',  pct:0},
+  {id:'t6',  label:'6 months',  pct:0.10, def:true},
+  {id:'t12', label:'12 months', pct:0.20},
+  {id:'perp',label:'Perpetual', pct:0.40},
+];
+const MODS = [
+  {id:'talent', label:'Named talent',           pct:0.30},
+  {id:'rush',   label:'Rush (breaks pipeline)', pct:0.25},
+];
+
+const state = {
+  platforms: PLATFORMS.map(p=>({...p})),
+  cpm: 3.0,
+  integration:'featured', rights:'reposts', excl:'e3', term:'t6',
+  mods:{talent:false, rush:false},
+};
+
+const fmt = n => '$'+Math.round(n).toLocaleString('en-US');
+const fmtK = n => n>=1000 ? '$'+(n/1000).toFixed(0)+'K' : '$'+Math.round(n);
+
+function renderInputs(){
+  // platforms
+  const pc = document.getElementById('platforms'); pc.innerHTML='';
+  state.platforms.forEach(p=>{
+    const row=document.createElement('div'); row.className='plat'+(p.aspir?' aspir':'');
+    row.innerHTML=`<div class="tog ${p.on?'on':''}" data-p="${p.id}"></div>
+      <div class="nm">${p.name}<small>${p.note}</small></div>
+      <div class="reach"><input type="number" step="0.1" min="0" value="${p.reach}" data-r="${p.id}"/><span>M views</span></div>`;
+    pc.appendChild(row);
+  });
+  // pill groups
+  pillGroup('integration', INTEGRATION, state.integration);
+  pillGroup('rights', RIGHTS, state.rights);
+  pillGroup('excl', EXCL, state.excl);
+  pillGroup('term', TERM, state.term);
+  // mods (multi)
+  const mc=document.getElementById('mods'); mc.innerHTML='';
+  MODS.forEach(m=>{
+    const el=document.createElement('div'); el.className='pill'+(state.mods[m.id]?' on':'');
+    el.innerHTML=`${m.label}<span class="pct">+${Math.round(m.pct*100)}%</span>`;
+    el.onclick=()=>{state.mods[m.id]=!state.mods[m.id]; renderInputs(); compute();};
+    mc.appendChild(el);
+  });
+  document.getElementById('cpmval').textContent='$'+state.cpm.toFixed(2);
+  document.getElementById('cpm').value=state.cpm;
+
+  // wire toggles
+  pc.querySelectorAll('.tog').forEach(t=>t.onclick=()=>{
+    const p=state.platforms.find(x=>x.id===t.dataset.p); p.on=!p.on; renderInputs(); compute();
+  });
+  pc.querySelectorAll('input[data-r]').forEach(inp=>inp.oninput=()=>{
+    const p=state.platforms.find(x=>x.id===inp.dataset.r); p.reach=parseFloat(inp.value)||0; compute();
+  });
+}
+function pillGroup(elId, list, sel){
+  const c=document.getElementById(elId); c.innerHTML='';
+  list.forEach(o=>{
+    const el=document.createElement('div'); el.className='pill'+(o.id===sel?' on':'');
+    const pctTxt = o.pct? `<span class="pct">+${Math.round(o.pct*100)}%</span>` : (o.mult!==undefined?`<span class="pct">×${o.mult}</span>`:'');
+    el.innerHTML=o.label+pctTxt;
+    el.onclick=()=>{state[elId]=o.id; renderInputs(); compute();};
+    c.appendChild(el);
+  });
+}
+
+function compute(){
+  const totalReach = state.platforms.filter(p=>p.on).reduce((s,p)=>s+p.reach,0)*1e6;
+  const integ = INTEGRATION.find(x=>x.id===state.integration).mult;
+  const base = (totalReach/1000)*state.cpm*integ;
+  const rightsPct = RIGHTS.find(x=>x.id===state.rights).pct;
+  const exclPct = EXCL.find(x=>x.id===state.excl).pct;
+  const termPct = TERM.find(x=>x.id===state.term).pct;
+  const modPct = MODS.reduce((s,m)=>s+(state.mods[m.id]?m.pct:0),0);
+  const rightsV=base*rightsPct, exclV=base*exclPct, termV=base*termPct, modV=base*modPct;
+  const total = base+rightsV+exclV+termV+modV;
+
+  document.getElementById('fee').textContent = fmt(total);
+  document.getElementById('range').textContent = `floor ${fmtK(total*0.82)} · target ${fmtK(total)} · stretch ${fmtK(total*1.18)}`;
+
+  // bars
+  const segs=[
+    {k:'Reach base', v:base, c:'seg-reach'},
+    {k:'Usage / rights', v:rightsV, c:'seg-rights'},
+    {k:'Exclusivity', v:exclV, c:'seg-excl'},
+    {k:'License term', v:termV, c:'seg-term'},
+    {k:'Modifiers', v:modV, c:'seg-other'},
+  ].filter(s=>s.v>0.5);
+  const max=Math.max(...segs.map(s=>s.v),1);
+  document.getElementById('bars').innerHTML = segs.map(s=>
+    `<div class="barrow"><span class="k">${s.k}</span><span class="track"><span class="fill ${s.c}" style="width:${(s.v/max*100).toFixed(1)}%"></span></span><span class="v">${fmtK(s.v)}</span></div>`
+  ).join('');
+
+  // implied cpm
+  const impcpm = totalReach>0 ? total/(totalReach/1000) : 0;
+  document.getElementById('impcpm').textContent = '$'+impcpm.toFixed(2);
+  const pos=Math.min(impcpm/40*100,100);
+  document.getElementById('mkmk').style.left=pos+'%';
+  const capturedPct = base>0 ? ((total-base)/base*100) : 0;
+  document.getElementById('cpmnote').innerHTML = impcpm < 15
+     ? `Sitting in the <b>value zone</b>, well under the $15–40 market band. That's expected — you're pricing prestige, not impressions.`
+     : `Approaching market CPM territory — strong, but pressure-test that the brand values the reach at commodity rates.`;
+  document.getElementById('leftnote').innerHTML =
+     `The value layers add <b>${fmt(total-base)}</b> on top of raw reach — <b>${Math.round(capturedPct)}%</b> above a bare organic post. Charge organic-only and that's revenue left on the table.`;
+
+  // terms summary
+  const on=state.platforms.filter(p=>p.on);
+  const rl=n=>RIGHTS.find(x=>x.id===state.rights).label;
+  document.getElementById('termslist').innerHTML = [
+    ['Brand', document.getElementById('brand').value||'—'],
+    ['Guaranteed reach', (totalReach/1e6).toFixed(1)+'M across '+on.length+' deliverable'+(on.length>1?'s':'')],
+    ['Integration', INTEGRATION.find(x=>x.id===state.integration).label],
+    ['Usage rights', RIGHTS.find(x=>x.id===state.rights).label],
+    ['Exclusivity', EXCL.find(x=>x.id===state.excl).label],
+    ['License term', TERM.find(x=>x.id===state.term).label],
+    ['Modifiers', MODS.filter(m=>state.mods[m.id]).map(m=>m.label).join(', ')||'none'],
+    ['Total fee', fmt(total)],
+  ].map(([k,v])=>`<div class="trow"><span class="tk">${k}</span><span class="tv">${v}</span></div>`).join('');
+
+  document.getElementById('handoff').innerHTML =
+    on.map(p=>`<span class="chip">${p.name} · ${p.note}</span>`).join('') +
+    `<div style="margin-top:8px;color:var(--muted)">Production needs to deliver <b>${on.length}</b> cut${on.length>1?'s':''} of one story; billing invoices <b>${fmt(total)}</b>${rightsPct>0?`, with the rights grant (${RIGHTS.find(x=>x.id===state.rights).label.toLowerCase()}) written into the contract`:''}.</div>`;
+
+  // footer explainer
+  document.getElementById('explreach').textContent='~'+(totalReach/1e6).toFixed(0)+'M';
+  document.getElementById('explmkt').textContent=fmt(totalReach/1000*25);
+}
+
+document.getElementById('cpm').oninput=e=>{state.cpm=parseFloat(e.target.value); document.getElementById('cpmval').textContent='$'+state.cpm.toFixed(2); compute();};
+document.getElementById('brand').oninput=compute;
+renderInputs(); compute();
+</script>
+</body>
+</html>
