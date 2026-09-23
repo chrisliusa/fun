@@ -47,7 +47,7 @@
         ic = 'layers';
         break;
       case 'customer':
-        label = basis === 'customer_provided' ? 'Your answer' : basis === 'derived_confirmed' ? 'Bill + your answer' : 'Statement + your confirmation';
+        label = basis === 'customer_provided' ? 'Your answer' : basis === 'new_after_start' ? 'New after start · $0' : basis === 'derived_confirmed' ? 'Bill + your answer' : 'Statement + your confirmation';
         ic = 'user';
         break;
       case 'specialist':
@@ -179,6 +179,15 @@
     if (dated.length) return 'Balances as of ' + U.fmtDate(dated[dated.length - 1]);
     if (x.documentDate) return 'Dated ' + U.fmtDate(x.documentDate);
     return 'No date printed';
+  };
+
+  // Which of the six balance sheet sections an account belongs to, for accounts saved without one.
+  V.sheetFor = function (a) {
+    const bySection = { 'Banks & Cash': 'current_assets', 'Accounts Receivable': 'current_assets', Inventory: 'inventory', 'Fixed Assets': 'long_term_assets', 'Long-Term Assets': 'long_term_assets', 'Credit Cards': 'current_liabilities', 'Lines of Credit': 'current_liabilities', Loans: 'long_term_liabilities' };
+    if (bySection[a.section]) return bySection[a.section];
+    if (a.group === 'equity') return 'equity';
+    if (a.group === 'liability') return a.term === 'current' ? 'current_liabilities' : 'long_term_liabilities';
+    return a.term === 'current' ? 'current_assets' : 'long_term_assets';
   };
 
   V.accountIcon = function (a) {

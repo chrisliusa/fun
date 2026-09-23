@@ -277,6 +277,31 @@
       }
       this.refresh();
     },
+    exportImport() {
+      const ev = this.evaluate();
+      const approved = ev.proposals.filter((p) => p.status === 'ready' && p.approved);
+      const out = Store.importTemplateCsv(approved);
+      if (!out.creates.length) {
+        this.toast('Approve at least one new account to export.');
+        return this.render();
+      }
+      try {
+        const url = URL.createObjectURL(new Blob([out.csv], { type: 'text/csv' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'accounts-import-' + this.state.ws.startDate + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) {
+        this.toast('Couldn’t create the file: ' + err.message);
+        return this.render();
+      }
+      this.log('export_import_template', 'Exported ' + U.plural(out.creates.length, 'new account') + ' in the Accounts import template columns', { proposals: out.creates.map((p) => p.id + '@' + p.version) }, { rows: out.creates.length, updatesNotExported: out.updates.map((p) => p.account.name) });
+      this.toast('Exported ' + U.plural(out.creates.length, 'new account') + '.' + (out.updates.length ? ' ' + U.plural(out.updates.length, 'update') + ' to existing accounts aren’t in the file: edit those under the account’s Details.' : ''));
+      this.render();
+    },
     undo(applyId) {
       const res = Store.undo(this.state.store, applyId);
       if (res.status === 'undone') {
@@ -446,6 +471,8 @@
         return App.apply(d.fail === '1');
       case 'undo':
         return App.undo(d.id);
+      case 'export-import':
+        return App.exportImport();
       case 'menu': {
         const r = el.getBoundingClientRect();
         st.ui.menu = { id: d.menu, x: Math.min(r.left, window.innerWidth - 380), y: r.bottom + 6 };
@@ -466,6 +493,7 @@
         st.ui.dismissed[d.key] = true;
         return App.refresh();
       case 'toast':
+        st.ui.menu = null;
         App.toast(d.msg);
         return App.render();
       case 'scroll': {

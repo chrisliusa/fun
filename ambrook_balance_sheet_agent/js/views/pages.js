@@ -56,20 +56,22 @@
     const readyCount = ev.proposals.filter((p) => p.status === 'ready').length;
     const appliedCount = ev.proposals.filter((p) => p.status === 'applied').length;
     const open = ev.issues.filter((i) => i.status === 'open' && i.owner === 'customer' && i.severity !== 'info').length;
-    const bySection = (group, sections) =>
-      sections.map((s) => ({ s, list: accts.filter((a) => a.group === group && (a.section === s.key || (s.alt || []).includes(a.section))) }));
-
-    const assetSections = bySection('asset', [
-      { key: 'Banks & Cash', icon: 'bank' },
-      { key: 'Accounts Receivable', icon: 'invoices' },
-      { key: 'Inventory', icon: 'layers' },
-      { key: 'Long-Term Assets', icon: 'tractor', label: 'Land, buildings & equipment' },
-    ]);
-    const liabSections = bySection('liability', [
-      { key: 'Credit Cards', icon: 'card' },
-      { key: 'Lines of Credit', icon: 'loan' },
-      { key: 'Loans', icon: 'loan' },
-    ]);
+    // The six sections from the help center, each split into the familiar sub-groups.
+    const SUB = {
+      current_assets: [{ key: 'Banks & Cash' }, { key: 'Accounts Receivable' }],
+      inventory: [{ key: 'Inventory', label: 'Grain, feed & livestock' }],
+      long_term_assets: [{ key: 'Fixed Assets', label: 'Land, buildings & equipment', alt: ['Long-Term Assets'] }],
+      current_liabilities: [{ key: 'Credit Cards' }, { key: 'Lines of Credit' }],
+      long_term_liabilities: [{ key: 'Loans' }],
+    };
+    const sheetOf = (a) => a.sheet || V.sheetFor(a);
+    const sheets = Engine.SHEET_SECTIONS.filter((x) => SUB[x.key]).map((x) => {
+      const inSheet = accts.filter((a) => sheetOf(a) === x.key);
+      const subs = SUB[x.key].map((s) => ({ s, list: inSheet.filter((a) => a.section === s.key || (s.alt || []).includes(a.section)) }));
+      const other = inSheet.filter((a) => !subs.some((g) => g.list.includes(a)));
+      if (other.length) subs.push({ s: { key: 'Other' }, list: other });
+      return { x, subs, total: inSheet.reduce((sum, a) => sum + a.startingBalanceCents, 0) };
+    });
 
     const banner =
       appliedCount && !readyCount && !open
@@ -103,12 +105,14 @@
         (sec.list.length ? sec.list.map(acctRow).join('') : '<div class="bal-empty">None yet</div>') + '</div>'
       );
     };
+    const sheetBlock = (sh) => '<div class="sheet-head">' + esc(sh.x.label) + '<span class="amt tabnum">' + U.money(sh.total) + '</span></div>' + sh.subs.map(groupBlock).join('');
+    const group = (g) => sheets.filter((sh) => sh.x.group === g).map(sheetBlock).join('');
 
     return (
       '<div class="page">' +
       '<div class="page-head"><div><h1 class="page-title">Balances</h1></div><div class="page-actions">' +
-      '<button class="btn btn-tips" data-act="toast" data-msg="Tip: your opening balances should be as of the day your books start in Ambrook.">Tips ' + icon('bulb', 16) + '</button>' +
-      '<button class="btn btn-primary" data-act="toast" data-msg="Manual account creation isn’t part of this prototype. Use Balance sheet setup.">' + icon('plus', 16) + 'New Account</button></div></div>' +
+      '<button class="btn btn-tips" data-act="menu" data-menu="balance-tips">Tips ' + icon('bulb', 16) + '</button>' +
+      '<div class="split-btn"><button class="btn btn-primary" data-act="menu" data-menu="new-account">' + icon('plus', 16) + 'New Account</button><button class="btn btn-primary split-caret" data-act="menu" data-menu="new-account" aria-label="More ways to add accounts">' + icon('chevron-down', 16) + '</button></div></div></div>' +
       '<div class="row"><span class="chip-filter">' + icon('calendar', 15) + 'Opening balances · ' + U.fmtDate(S) + ' ' + icon('chevron-down', 14) + '</span><span class="chip-filter">Accrual ' + icon('chevron-down', 14) + '</span></div>' +
       banner +
       '<div class="stats">' +
@@ -117,10 +121,10 @@
       '<div class="stat"><div class="stat-label">Equity</div><div class="stat-value tabnum">' + U.moneyShort(t.openingBalanceEquity) + '</div><div class="stat-split"><div><div class="k">Assets − liabilities on ' + U.fmtDate(S, 'short') + '</div><div class="v muted small" style="margin-top:3px">Only as complete as what’s been added</div></div></div></div>' +
       '</div>' +
       '<h2 class="section-title">Assets <span class="muted" style="font-weight:400;font-size:16px;float:right" class="tabnum">' + U.money(t.assets) + '</span></h2>' +
-      assetSections.map(groupBlock).join('') +
+      group('asset') +
       '<h2 class="section-title">Liabilities <span class="muted" style="font-weight:400;font-size:16px;float:right">' + U.money(t.liabilities) + '</span></h2>' +
-      liabSections.map(groupBlock).join('') +
-      '<h2 class="section-title">Equity <span class="muted" style="font-weight:400;font-size:16px;float:right">' + U.money(t.openingBalanceEquity) + '</span></h2>' +
+      group('liability') +
+      '<h2 class="section-title">Equities <span class="muted" style="font-weight:400;font-size:16px;float:right">' + U.money(t.openingBalanceEquity) + '</span></h2>' +
       '<div class="bal-group">' +
       [['Opening Balance Equity', t.openingBalanceEquity, 'Balances the opening entries: assets minus liabilities on ' + U.fmtDate(S) + '.'], ['Retained Earnings', 0, 'Profit kept in the business from prior years.'], ['Net Income', 0, 'This year’s profit or loss from tagged transactions.']]
         .map(
@@ -430,7 +434,7 @@
       return (
         '<div class="review-row clickable" data-act="open-panel" data-type="proposal" data-id="' + esc(p.id) + '">' +
         '<div>' + (selectable ? '<input type="checkbox" class="cbx" data-act="approve" data-id="' + esc(p.id) + '"' + (p.approved ? ' checked' : '') + ' aria-label="Approve">' : p.status === 'applied' ? '<span class="st-pass">' + icon('check', 16) + '</span>' : '<input type="checkbox" class="cbx" disabled>') + '</div>' +
-        '<div style="min-width:0"><div style="font-weight:550">' + esc(a.name) + '</div><div class="xsmall muted">' + esc(a.type) + (a.assetCount ? ' · ' + U.plural(a.assetCount, 'asset') : '') + ' · ' + (p.action === 'update' ? 'Update existing account' : 'New account') + (a.disconnect ? ' · disconnect feed' : '') + '</div>' +
+        '<div style="min-width:0"><div style="font-weight:550">' + esc(a.name) + '</div><div class="xsmall muted">' + esc(a.type) + (a.assetCount ? ' · ' + U.plural(a.assetCount, 'asset') : '') + ' · ' + (p.action === 'update' ? 'Update existing account' : 'New account') + (a.stopSync ? ' · Stop Sync' : '') + '</div>' +
         (p.approvalStale ? '<div class="stale">' + icon('alert', 13) + 'Changed since you approved it. Review again.</div>' : '') + '</div>' +
         '<div class="small">' + (blocker && p.status !== 'ready' && p.status !== 'applied' ? '<span class="muted">' + esc(blocker.title) + '</span>' : V.evidence(p)) + '</div>' +
         '<div class="num">' + (a.startingBalanceCents != null ? '<div class="tabnum" style="font-weight:550">' + U.money(a.startingBalanceCents) + '</div>' : '<span class="muted">—</span>') + (p.before && p.status !== 'applied' ? '<div class="was">' + U.money(p.before.startingBalanceCents) + '</div>' : '') + '</div>' +
@@ -463,6 +467,7 @@
       '<div><div class="k">Liabilities</div><div class="v">' + U.money(eff.after.liabilities) + ' <span class="small ' + (eff.dLiab ? '' : 'muted') + '">(' + U.money(eff.dLiab, { sign: true }) + ')</span></div></div>' +
       '<div><div class="k">Opening balance equity (system)</div><div class="v">' + U.money(eff.after.openingBalanceEquity) + '</div></div>' +
       '<span class="spacer"></span>' +
+      '<button class="btn btn-ghost btn-sm" data-act="export-import" title="Download approved new accounts in the Accounts import template columns (Account Name, Account Type, Opening Date, Opening Balance)"' + (approved.some((p) => p.action === 'create') ? '' : ' disabled') + '>' + icon('download', 14) + 'Export for import</button>' +
       '<button class="btn btn-ghost btn-sm" data-act="apply" data-fail="1" title="Demo: make the 2nd write fail to show all-or-nothing apply"' + (approved.length < 2 ? ' disabled' : '') + '>' + icon('flask', 14) + 'Simulate failure</button>' +
       '<button class="btn btn-green" data-act="apply"' + (approved.length ? '' : ' disabled') + '>Apply ' + approved.length + ' change' + (approved.length === 1 ? '' : 's') + ' ' + icon('arrow-right', 16) + '</button>' +
       '</div>'
@@ -646,11 +651,11 @@
       '</tbody></table></div>' +
       '<h2 class="section-title">Draft accounting policy</h2>' +
       '<div class="card">' + Engine.POLICY.items.map((p) => '<div class="check"><div class="lbl">' + esc(p[0]) + '</div><div class="det">' + esc(p[1]) + '</div></div>').join('') + '</div>' +
-      '<p class="small muted">Every rule above needs sign-off from an Ambrook specialist before it runs on customer data.</p>' +
+      '<p class="small muted">' + esc(Engine.POLICY.source) + ' Every other rule needs sign-off from an Ambrook specialist before it runs on customer data.</p>' +
       '<h2 class="section-title">Assumptions</h2>' +
       '<ul class="small" style="line-height:1.7;color:var(--text-2)">' +
       '<li>The sample PDFs come from different businesses. The demo business is Redwood Bend Farm LLC (the line of credit and the 2024 depreciation schedule are addressed to it). The John Deere summary has no name, so it’s used only after the customer confirms it.</li>' +
-      '<li>Ambrook’s real posting rules (opening balance equity, contra accounts, current vs long-term) are approximated from the Jan 2025 webinar and need confirmation.</li>' +
+      '<li>Account setup follows the current help center: Starting Date and Starting Balance rules, $0 for anything opened or bought after the start, the six balance sheet sections, Direction for Accumulated Depreciation, the import template columns, Details edits, and Stop Sync. Deeper posting rules (opening balance equity mechanics, current portion of long-term debt) are approximated from the Jan 2025 webinar and need confirmation.</li>' +
       '<li>Account types, the balances layout, and wording mirror the product as shown in the webinars and screenshots; the current product may differ.</li>' +
       '<li>Purchase prices for the John Deere machines and all follow-up statements are synthetic and labeled as such.</li>' +
       '</ul></div>'

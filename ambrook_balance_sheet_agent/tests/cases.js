@@ -205,7 +205,7 @@
           chk('Still 7 accounts, not 14', r.candidates.length === 7, r.candidates.length),
           chk('S670 proposal updates the connected account', p.action === 'update' && p.target.id === 'acc_jd_connected_1782', p.action),
           chk('Before/after shown: $201,118.40 → $187,430.55', p.before.startingBalanceCents === 20111840 && p.account.startingBalanceCents === 18743055, U.money(p.deltaCents)),
-          chk('Bank feed disconnected on apply', p.account.disconnect === true, p.account.disconnect),
+          chk('Sync stopped on apply (history kept)', p.account.stopSync === true, p.account.stopSync),
         ];
       },
     },
@@ -290,12 +290,15 @@
         const res = Store.apply(Store.create(SC.seedAccounts), ev(Object.assign({}, base, { approvals: approveReady(r) })).proposals);
         const after = ev(Object.assign({}, base, { accounts: res.store.accounts, approvals: approveReady(r) }));
         const t = Store.totals(res.store.accounts);
+        const exp = Store.importTemplateCsv(ready);
+        const csv = exp.csv;
         return [
           chk('20 proposals ready', ready.length === 20 && r.proposals.length === 20, ready.length + '/' + r.proposals.length),
           chk('Applied 20 in one batch', res.status === 'applied' && res.items.length === 20, res.items && res.items.length),
           chk('Nothing left to apply afterwards', after.proposals.every((p) => p.status === 'applied'), after.proposals.filter((p) => p.status !== 'applied').map((p) => p.id + ':' + p.status).join(',')),
           chk('Checking corrected to $58,934.10 (statement), not duplicated', res.store.accounts.filter((a) => a.last4 === '4412').length === 1 && res.store.accounts.find((a) => a.last4 === '4412').startingBalanceCents === 5893410, U.money(res.store.accounts.find((a) => a.last4 === '4412').startingBalanceCents)),
           chk('Assets = liabilities + opening equity', t.assets === t.liabilities + t.openingBalanceEquity, U.money(t.openingBalanceEquity)),
+          chk('Import export: new accounts only, template columns', csv.split('\r\n')[0] === 'Account Name,Account Type,Opening Date,Opening Balance' && exp.creates.length + exp.updates.length === 20 && exp.updates.length === 2 && csv.includes(',Line of Credit,1/1/2026,481750.00'), exp.creates.length + ' new, ' + exp.updates.length + ' updates'),
         ];
       },
     },
@@ -311,6 +314,25 @@
           chk('2026: LOC $481,750.00', prop(r26, 'acct:fsb_7318').account.startingBalanceCents === 48175000, U.money(prop(r26, 'acct:fsb_7318').account.startingBalanceCents)),
           chk('2025: LOC $320,000.00 derived', prop(r25, 'acct:fsb_7318').account.startingBalanceCents === 32000000 && prop(r25, 'acct:fsb_7318').basis === 'derived_pre_first', prop(r25, 'acct:fsb_7318').basis),
           chk('2025: JD loans need earlier balances (one grouped request)', JD.every((k) => prop(r25, 'acct:' + k).status === 'needs_info') && issue(r25, 'evidence:john-deere-financial:earlier:2024-12-31').affects.length === 6, JD.map((k) => prop(r25, 'acct:' + k).status).join(',')),
+        ];
+      },
+    },
+    {
+      name: 'Opened after the start date starts at $0',
+      docs: 'Loan Statement 1.pdf, Depreciation Schedule 2.pdf',
+      expected: 'For a 2025 start, loans the customer says were opened during 2025, and machines bought during 2025, get a $0 starting balance (help center rule), labeled as the customer’s answer. The connected S670 loan is updated with Stop Sync, not duplicated.',
+      run() {
+        const answers = Object.assign({ 'evidence:john-deere-financial:earlier:2024-12-31': 'opened_after', 'financed_new:depreciation_schedule_2': 'bought_after' }, OURS);
+        const r = ev({ docs: ['loan_statement_1', 'depreciation_schedule_2'], answers, start: '2025-01-01' });
+        const loans = JD.map((k) => prop(r, 'acct:' + k));
+        const machines = JD.map((k) => prop(r, 'asset:new:' + k));
+        const s670 = prop(r, 'acct:jd_5100029341782');
+        return [
+          chk('Six loans ready at $0', loans.every((p) => p.status === 'ready' && p.account.startingBalanceCents === 0), loans.map((p) => p.status + ' ' + p.account.startingBalanceCents).join(',')),
+          chk('Labeled as your answer, not lender evidence', loans.every((p) => p.basis === 'new_after_start' && p.evidenceLevel === 'customer'), loans.map((p) => p.evidenceLevel).join(',')),
+          chk('Six machines added at $0, no price asked', machines.every((p) => p && p.account.startingBalanceCents === 0) && !issue(r, 'prices:depreciation_schedule_2'), machines.filter(Boolean).length),
+          chk('Connected S670 loan updated with Stop Sync', s670.action === 'update' && s670.account.stopSync === true, s670.action),
+          chk('Loans filed under Long-term Liabilities', loans.every((p) => p.account.sheet === 'long_term_liabilities'), loans[0].account.sheet),
         ];
       },
     },

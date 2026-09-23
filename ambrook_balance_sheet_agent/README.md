@@ -23,20 +23,20 @@ State is kept in the browser's `localStorage`. **Settings → Reset demo** start
 Run the acceptance cases in Node:
 
 ```bash
-node tests/run.js      # 14/14 cases, same suite as the in-app Test bench (#/tests)
+node tests/run.js      # 15/15 cases, same suite as the in-app Test bench (#/tests)
 ```
 
 ## Demo script (about 6 minutes)
 
-1. **Balances** (`#/accounts`). The starting point: a connected checking account with an unverified balance, and a connected John Deere loan whose balance stopped updating in June. Click **Start setup**.
+1. **Balances** (`#/accounts`). The starting point, organized into the help center's six sections (Current Assets, Inventory Assets, Long-term Assets, Current Liabilities, Long-term Liabilities, Equities): a connected checking account with an unverified balance, and a connected John Deere loan whose balance stopped updating in June. The **New Account** dropdown offers the existing paths (New Balance Sheet Account, Import Spreadsheet) plus **Guided setup**. Click **Start setup**.
 2. **Use the 7 sample documents.** The assistant logs each step as it goes (`read_document → classify_document → identify_business → extract_facts → run_checks → lookup_existing_accounts`). Four documents belong to other businesses and are **kept separate**. The John Deere summary has no customer name, so it is held until you confirm it.
 3. **Documents tab → Statement 2.pdf.** A side-by-side viewer shows every extracted value highlighted on the page. It also shows which amount is used as the balance and why the payoff, amount due, and accrued interest are not.
 4. **To resolve.** Answer "Yes, these are ours". One question then covers all six John Deere loans ("Any payments between Dec 22 and Dec 31?"). Answer **No payments** and six changes become ready, labeled *Statement + your confirmation*, not lender-verified.
 5. **The $3,250 conflict.** Open the First State Bank issue. The Nov 14 payment breakdown says $2,350 principal, but the running balance dropped $5,600. The panel shows both candidate balances ($481,750 vs $485,000), the cropped source rows, and a drafted question for the bank. The customer can only hand it off. Play the specialist with **Lender confirmed the balance**.
 6. **Multi-Use Account** (undated balance) → **Use sample: Dec 2025 statement** (synthetic). The proposal updates in the same session.
-7. **Review changes.** Tick all, then click **Simulate failure**. Nothing is written, because apply is all-or-nothing. Click **Apply**. The done page lists before and after values with an undo option.
-8. **Balances.** Each new account carries its source and evidence level. Opening balance equity is system-generated.
-9. **Books start → January 1, 2025.** Every check re-runs. The line of credit now opens at **$320,000** (derived from the first 2025 entry), and the Dec 2025 John Deere balances are rejected for a 2025 start (one grouped request for earlier statements).
+7. **Review changes.** Tick all, then click **Simulate failure**. Nothing is written, because apply is all-or-nothing. **Export for import** downloads the approved new accounts in the Accounts import template's columns (Account Name, Account Type, Opening Date, Opening Balance); updates to existing accounts are left out, since those are edits in Details. Click **Apply**. The done page lists before and after values with an undo option.
+8. **Balances.** Each new account carries its source and evidence level. Open the S670 loan: its **Details** show the corrected Starting Balance and the connection as *Sync stopped* (history kept), per the help center's Stop Sync option. Opening balance equity is system-generated.
+9. **Books start → January 1, 2025.** Every check re-runs. The line of credit now opens at **$320,000** (derived from the first 2025 entry), and the Dec 2025 John Deere balances are rejected for a 2025 start (one grouped request for earlier statements). That request also offers **Opened after Jan 1, 2025**: per the help center, anything opened or bought after the start date gets a $0 starting balance and builds from transactions. The machines missing from the 2024 schedule follow the same rule, so no purchase prices are asked for.
 10. **Inspector** (top right) shows the raw activity log, extracted facts, policy, and state for reviewers. **Test bench** runs the acceptance cases live.
 
 Shortcut: **Settings → Fast-forward** loads everything and applies scripted customer and specialist answers, leaving 20 changes ready to apply.
@@ -89,7 +89,19 @@ samples/*.pdf              the case's sample documents
 
 **Approvals are per version.** If new evidence changes a proposal, its version hash changes, the approval goes stale, and it can't be applied until reviewed again.
 
-**Draft policy** (`Engine.POLICY`, shown in About and the Inspector) states each accounting rule. Examples: the cutoff convention, the $500 immateriality threshold, the 31-day bridge limit, and Section 179 inside accumulated depreciation. Each rule needs specialist sign-off.
+**Draft policy** (`Engine.POLICY`, shown in About and the Inspector) states each accounting rule. Examples: the cutoff convention, the $500 immateriality threshold, the 31-day bridge limit, and Section 179 inside accumulated depreciation. Rules taken from Ambrook's help center are marked as such; the rest need specialist sign-off.
+
+**Help center conventions followed** ("Balance Sheet Accounts Overview" and "Adding, Editing and Deleting Balance Sheet Accounts"):
+
+| Help center says | Prototype does |
+| --- | --- |
+| Starting Date is the day books start in Ambrook, or the purchase/open date if later | Proposals use the start date; $0 accounts note that the purchase or loan date also works |
+| Starting Balance: purchase price for existing assets; balance owed for liabilities; **$0** for anything new since joining | Assets at cost from the schedule; loans at principal; `new_after_start` proposals at $0, labeled "New after start · $0" |
+| Six sections: Current, Inventory, Long-term Assets; Current, Long-term Liabilities; Equities | Every account carries a `sheet` key; Balances is grouped by it |
+| Direction only matters for negative-balance accounts like Accumulated Depreciation | Accumulated depreciation is proposed with Direction = Credit and explained |
+| Import template columns: Account Name, Account Type, Opening Date, Opening Balance | Review → Export for import writes exactly those columns |
+| Edit Starting Balance under Details; don't use Adjust Balance to hide missing transactions | Updates are applied as Details edits with evidence attached; the account panel has a Details section |
+| Connected accounts: Hide, **Stop Sync** (keeps data), or Close | A stale connected loan is updated and its sync stopped, not disconnected |
 
 ## Regenerating the cached extraction
 
@@ -103,6 +115,7 @@ node tests/run.js
 
 - The sample PDFs cover several unrelated businesses. The demo business is **Redwood Bend Farm LLC**, because the line of credit statement and the 2024 depreciation schedule are addressed to it. The unnamed John Deere summary is used only after the customer confirms it.
 - The default start date is Jan 1, 2026, following the brief. Jan 1, 2025 is supported.
-- Ambrook's posting conventions (opening balance equity, contra accounts, current vs long-term) are approximated from the Jan 2025 balance sheet webinar and need confirmation. The current portion of long-term debt is not split out.
+- Account setup conventions follow the two current help center articles (see the table above). Posting details beyond them (opening balance equity mechanics, splitting the current portion of long-term debt, which is not done here) are approximated from the Jan 2025 balance sheet webinar and need confirmation.
+- The Balances page keeps the title from the product screenshots; the help center calls the same place the Accounts page.
 - Layout and wording follow the product as shown in the webinars and screenshots. The live product may differ.
 - Not built: reconciliation of loan payments through today, lender statement retrieval, posting depreciation each year, and asset extraction from new schedules in the live path.

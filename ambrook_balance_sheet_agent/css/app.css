@@ -271,6 +271,11 @@ hr.sep { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
 .bal-row .meta { font-size: 12.5px; color: var(--text-3); }
 .bal-row .amt { margin-left: auto; font-variant-numeric: tabular-nums; }
 .bal-empty { padding: 10px 4px 12px 30px; font-size: 13px; color: var(--text-4); }
+.sheet-head { display: flex; align-items: center; padding: 18px 4px 8px; border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.sheet-head .amt { margin-left: auto; font-size: 13px; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.split-btn { display: inline-flex; }
+.split-btn .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.split-btn .split-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid rgba(255,255,255,0.22); padding-left: 8px; padding-right: 8px; }
 .sys-tag { font-size: 11px; color: var(--text-3); border: 1px solid var(--border-2); border-radius: 3px; padding: 0 5px; }
 
 /* ---------------------------------------------------------------- setup overview */
@@ -489,6 +494,14 @@ hr.sep { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
 .menu button { display: flex; width: 100%; text-align: left; gap: 10px; padding: 9px 10px; border: 0; background: none; border-radius: 5px; align-items: flex-start; }
 .menu button:hover { background: var(--bg-2); }
 .menu .d { font-size: 12.5px; color: var(--text-3); }
+.details { border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.detail-row { min-height: 49px; display: grid; grid-template-columns: 140px 1fr 28px; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid #f0ede6; font-size: 14px; }
+.detail-row:first-child { border-top: 0; }
+.detail-row .label { color: var(--text-3); font-size: 13px; }
+.icon-btn { border: 0; background: none; color: var(--text-3); width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.icon-btn:hover { background: var(--bg-2); color: var(--text); }
+.menu .menu-link { display: flex; gap: 10px; padding: 9px 10px; border-radius: 5px; align-items: flex-start; color: inherit; text-decoration: none; }
+.menu .menu-link:hover { background: var(--bg-2); }
 
 .toast { position: fixed; left: 224px; bottom: 22px; background: #25302a; color: #fff; padding: 11px 16px; border-radius: 6px; z-index: 90; font-size: 13.5px; display: flex; gap: 10px; align-items: center; box-shadow: 0 6px 20px rgba(0,0,0,0.2); animation: fade 0.2s; }
 .toast .ic { color: #a8d197; }

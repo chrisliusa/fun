@@ -23,13 +23,20 @@
     accumulatedDepreciationIncludesSection179: true,
     assetGrouping: 'One account per Ambrook asset type; the asset list is kept on each account.',
     loanTerm: 'Equipment and real estate loans are long-term; lines of credit and revolving accounts are current. The current portion of long-term debt is not split out yet.',
+    source: 'Conventions marked (help center) follow Ambrook support articles "Balance Sheet Accounts Overview" and "Adding, Editing and Deleting Balance Sheet Accounts".',
     items: [
+      ['Starting Date (help center)', 'The date books start in Ambrook, or the date the asset or loan was acquired if that is later.'],
+      ['Starting Balance (help center)', 'Existing assets open at purchase price. Existing liabilities open at the balance for the first month you tag transactions.'],
+      ['Acquired after the start (help center)', 'New assets and loans open at $0. Their value comes from tagging the purchase and loan transactions, which avoids extra Opening Balance Equity.'],
+      ['Direction (help center)', 'Only matters for accounts that carry a negative balance, like Accumulated Depreciation (credit normal).'],
+      ['Stale connected loans (help center)', 'Use Stop Sync: history stays and future syncing stops. Never Delete (loses history) or Disconnect (removes every account on that connection).'],
+      ['Corrections (help center)', 'A wrong starting balance is fixed by editing Starting Balance in the account Details, with evidence. Adjust Balance is never used to hide missing transactions.'],
       ['Cutoff', 'A balance at the close of Dec 31 supports a Jan 1 opening balance. A nearby date alone does not.'],
       ['Principal only', 'Loans open at principal. Payoff amounts, accrued interest, and amounts due are never used as balances.'],
       ['Bridging a short gap', 'If a stated balance is dated up to 31 days before the start date and no scheduled payment falls in the gap, the customer may confirm there was no activity. This is recorded as customer confirmation, not lender verification.'],
       ['Scheduled payment in the gap', 'The customer cannot bridge the gap by confirmation alone unless the lender printed the principal portion of that payment.'],
       ['Conflicting lender figures', 'Differences of $500 or less are logged. Larger ones block the affected balance and go to a specialist; the customer is never asked to pick.'],
-      ['Fixed assets', 'Assets open at cost from the latest depreciation schedule, with accumulated depreciation (including Section 179) in its own account. Posting waits until the schedule foots.'],
+      ['Fixed assets', 'Assets open at cost (purchase price) from the latest depreciation schedule, with accumulated depreciation (including Section 179) in its own Accumulated Depreciation account. Posting waits until the schedule foots.'],
       ['Assets bought after the schedule', 'Customer-provided purchase prices can open an asset if it was bought before the start date; the loan balance is never used as the asset cost.'],
     ],
   };
@@ -59,11 +66,21 @@
   };
 
   const KINDS = {
-    installment_loan: { kind: 'loan', group: 'liability', type: 'Loan', term: 'long_term', section: 'Loans', label: 'Loan', fields: ['principal_balance'] },
-    line_of_credit: { kind: 'line_of_credit', group: 'liability', type: 'Line of Credit', term: 'current', section: 'Lines of Credit', label: 'Line of credit', fields: ['principal_balance', 'current_balance'] },
-    revolving: { kind: 'revolving', group: 'liability', type: 'Credit Card', term: 'current', section: 'Credit Cards', label: 'Revolving account', fields: ['balance'] },
-    deposit: { kind: 'bank', group: 'asset', type: 'Bank Account', term: 'current', section: 'Banks & Cash', label: 'Bank account', fields: ['ending_balance', 'beginning_balance'] },
+    installment_loan: { kind: 'loan', group: 'liability', type: 'Loan', term: 'long_term', section: 'Loans', sheet: 'long_term_liabilities', label: 'Loan', fields: ['principal_balance'] },
+    line_of_credit: { kind: 'line_of_credit', group: 'liability', type: 'Line of Credit', term: 'current', section: 'Lines of Credit', sheet: 'current_liabilities', label: 'Line of credit', fields: ['principal_balance', 'current_balance'] },
+    revolving: { kind: 'revolving', group: 'liability', type: 'Credit Card', term: 'current', section: 'Credit Cards', sheet: 'current_liabilities', label: 'Revolving account', fields: ['balance'] },
+    deposit: { kind: 'bank', group: 'asset', type: 'Bank Account', term: 'current', section: 'Banks & Cash', sheet: 'current_assets', label: 'Bank account', fields: ['ending_balance', 'beginning_balance'] },
   };
+
+  // The six sections the Accounts page and balance sheet are organized into (help center).
+  const SHEET_SECTIONS = [
+    { key: 'current_assets', label: 'Current Assets', group: 'asset' },
+    { key: 'inventory', label: 'Inventory Assets', group: 'asset' },
+    { key: 'long_term_assets', label: 'Long-term Assets', group: 'asset' },
+    { key: 'current_liabilities', label: 'Current Liabilities', group: 'liability' },
+    { key: 'long_term_liabilities', label: 'Long-term Liabilities', group: 'liability' },
+    { key: 'equity', label: 'Equities', group: 'equity' },
+  ];
 
   const ASSET_GROUPS = {
     land: { type: 'Land', name: 'Land', icon: 'grid', term: 'long_term' },
@@ -808,19 +825,32 @@
 
     if (after) {
       const id = 'evidence:' + slug(c.lender) + ':earlier:' + cutoff;
-      raise({
+      const i = raise({
         id,
         area: areaFor(c),
         kind: 'evidence',
         title: 'Need your ' + c.lender + ' balances on ' + U.fmtDate(S),
-        body: 'The balances we have are dated ' + U.fmtDate(after.asOf) + ', after your books start on ' + sLong + '. Payments made in between would be counted twice if we used them, so we need the balances as of the start date.',
+        body: 'The balances we have are dated ' + U.fmtDate(after.asOf) + ', after your books start on ' + sLong + '. Payments made in between would be counted twice if we used them, so we need the balances as of the start date. If an account was opened after ' + U.fmtDate(S) + ', it starts at $0 and its balance builds from your transactions.',
         affects: [c.key],
         evidence: { what: 'A statement showing the balance at the close of ' + cutoffShort + ' (for example, your December ' + cutoff.slice(0, 4) + ' statement)', where: c.lender + ' online account or year-end statement' },
-        options: [{ value: 'later', label: 'I’ll upload it later' }],
+        options: [
+          { value: 'later', label: 'I’ll upload it later' },
+          { value: 'opened_after', label: 'Opened after ' + U.fmtDate(S) },
+        ],
         pendingValues: ['later'],
       });
-      res.blockers.push(id);
       res.sourceRefs = after.ref ? [Object.assign({ docId: after.docId, label: after.label + ' on ' + U.fmtDate(after.asOf) }, after.ref)] : [];
+      if (i.answer && i.answer.value === 'opened_after') {
+        res.valueCents = 0;
+        res.status = 'supported';
+        res.basis = 'new_after_start';
+        res.sourceLabel = 'a $0 starting balance (opened after your books start)';
+        res.evidence.push({ level: 'customer', text: 'You said this account was opened after ' + sLong + '. New accounts start at $0; the balance builds from your transactions (for a loan, the advance and each payment).' });
+        res.dateStatus = 'pass';
+        res.dateDetail = 'Opened after your ' + U.fmtDate(S) + ' start, so the starting balance is $0.';
+        return res;
+      }
+      res.blockers.push(id);
       res.dateStatus = 'fail';
       res.dateDetail = 'Only balance is dated ' + U.fmtDate(after.asOf) + ', after your ' + U.fmtDate(S) + ' start.';
       return res;
@@ -1036,7 +1066,7 @@
         area: 'assets',
         kind: 'question',
         title: plural(missing.length, 'machine') + ' with ' + missing[0].lender + ' loans ' + (missing.length === 1 ? 'isn’t' : 'aren’t') + ' on your ' + x.taxYear + ' schedule',
-        body: listNames(missing.map((c) => c.collateralHint)) + ' ' + (missing.length === 1 ? 'has a loan' : 'have loans') + ' but ' + (missing.length === 1 ? 'doesn’t' : 'don’t') + ' appear on your depreciation schedule. If you bought ' + (missing.length === 1 ? 'it' : 'them') + ' after ' + U.fmtDate(x.periodEnd) + ', ' + (bookedAfter ? 'the purchase falls inside your books, so we’ll record it from the purchase instead of an opening balance.' : 'we need what you paid (the price, not the loan amount) to add ' + (missing.length === 1 ? 'it' : 'them') + ' at cost.'),
+        body: listNames(missing.map((c) => c.collateralHint)) + ' ' + (missing.length === 1 ? 'has a loan' : 'have loans') + ' but ' + (missing.length === 1 ? 'doesn’t' : 'don’t') + ' appear on your depreciation schedule. If you bought ' + (missing.length === 1 ? 'it' : 'them') + ' after ' + U.fmtDate(x.periodEnd) + ', ' + (bookedAfter ? 'the purchase falls inside your books, so ' + (missing.length === 1 ? 'it starts' : 'each starts') + ' at $0 and gets its value from the purchase transaction.' : 'we need what you paid (the price, not the loan amount) to add ' + (missing.length === 1 ? 'it' : 'them') + ' at cost.'),
         affects: ['assets:' + doc.id].concat(missing.map((c) => c.key)),
         machines: missing.map((c) => ({ key: c.key, name: c.collateralHint, loanCents: c.opening.valueCents != null ? c.opening.valueCents : c.statedDisplay && c.statedDisplay.valueCents })),
         options: [
@@ -1067,7 +1097,12 @@
         pi.status = filled === set.financedNew.length ? 'resolved' : 'open';
         pi.progress = filled + ' of ' + set.financedNew.length;
       } else if (a === 'bought_after' && bookedAfter) {
-        set.financedNote = 'Bought during your books: record each purchase in the ledger (asset adjustment, or a loan-funded purchase) instead of an opening balance.';
+        // Help center: an asset bought after the Starting Date gets a $0 starting balance; the purchase is a transaction.
+        set.financedNew.forEach((m) => {
+          m.priceCents = 0;
+          m.afterStart = true;
+        });
+        set.financedNote = 'Bought after your books start: each machine gets a $0 starting balance, and the purchase is recorded as a transaction (asset adjustment, or a loan-funded purchase).';
       }
     }
 
@@ -1180,8 +1215,9 @@
         last4: c.last4,
         startingBalanceCents: c.opening.valueCents,
         startingDate: S,
-        direction: k.group === 'liability' ? 'Liability (Credit)' : 'Asset (Debit)',
-        disconnect: !!(match && match.account.connection && k.group === 'liability'),
+        sheet: k.sheet,
+        direction: k.group === 'liability' ? 'Credit' : 'Debit',
+        stopSync: !!(match && match.account.connection && k.group === 'liability'),
       };
       const p = {
         id: 'acct:' + c.key,
@@ -1199,7 +1235,8 @@
         evidenceLevel: evidenceLevel(c.opening),
         notes: [],
       };
-      if (match && match.account.connection && k.group === 'liability') p.notes.push('Disconnect the bank connection. Loan connections don’t send payments, so the balance would go stale again.');
+      if (match) p.notes.push('Applied as an edit to Starting Balance in the account’s Details (with this evidence attached), not as an Adjust Balance entry.');
+      if (match && match.account.connection && k.group === 'liability') p.notes.push('Stop Sync on the connection (keeps its history). Loan connections don’t send payments, so the balance would go stale again.');
       finishProposal(p, accounts, ws);
       P.push(p);
     }
@@ -1211,7 +1248,7 @@
           id: 'asset:' + set.docId + ':' + g,
           area: 'assets',
           action: 'create',
-          account: { name: meta.name, group: 'asset', type: meta.type, section: 'Long-Term Assets', term: 'long_term', startingBalanceCents: grp.costCents, startingDate: S, direction: 'Asset (Debit)', assetCount: grp.rows.length },
+          account: { name: meta.name, group: 'asset', type: meta.type, section: 'Fixed Assets', sheet: 'long_term_assets', term: 'long_term', startingBalanceCents: grp.costCents, startingDate: S, direction: 'Debit', assetCount: grp.rows.length },
           basis: 'schedule_cost',
           evidence: [{ level: 'document', text: grp.rows.length + ' asset' + (grp.rows.length === 1 ? '' : 's') + ' at cost from your ' + set.taxYear + ' depreciation schedule.' }],
           sourceRefs: grp.rows.slice(0, 12).map((r) => Object.assign({ docId: set.docId, label: '#' + r.assetNo + ' ' + r.description }, r.ref)),
@@ -1230,7 +1267,7 @@
           id: 'asset:' + set.docId + ':accum',
           area: 'assets',
           action: 'create',
-          account: { name: 'Accumulated depreciation', group: 'asset', type: 'Accumulated Depreciation', section: 'Long-Term Assets', term: 'long_term', startingBalanceCents: -set.accumCents, startingDate: S, direction: 'Contra asset' },
+          account: { name: 'Accumulated depreciation', group: 'asset', type: 'Accumulated Depreciation', section: 'Fixed Assets', sheet: 'long_term_assets', term: 'long_term', startingBalanceCents: -set.accumCents, startingDate: S, direction: 'Credit' },
           basis: 'schedule_accumulated',
           evidence: [{ level: 'document', text: 'Ending accumulated depreciation' + (POLICY.accumulatedDepreciationIncludesSection179 ? ' plus Section 179' : '') + ' through ' + U.fmtDate(set.periodEnd) + ' for the assets above.' }].concat(set.accumNote ? [{ level: 'note', text: set.accumNote }] : []),
           sourceRefs: [],
@@ -1249,9 +1286,11 @@
           id: 'asset:new:' + m.key,
           area: 'assets',
           action: 'create',
-          account: { name: m.name, group: 'asset', type: 'Equipment', section: 'Long-Term Assets', term: 'long_term', startingBalanceCents: m.priceCents, startingDate: S, direction: 'Asset (Debit)' },
-          basis: 'customer_provided',
-          evidence: [{ level: 'customer', text: 'Purchase price you entered. Bought after ' + U.fmtDate(set.periodEnd) + '; financed with ' + m.lender + ' (loan balance ' + U.money(m.loanCents) + ').' }, { level: 'note', text: 'Your accountant adds it to the ' + (set.taxYear + 1) + ' depreciation schedule.' }],
+          account: { name: m.name, group: 'asset', type: 'Equipment', section: 'Fixed Assets', sheet: 'long_term_assets', term: 'long_term', startingBalanceCents: m.priceCents, startingDate: S, direction: 'Debit' },
+          basis: m.afterStart ? 'new_after_start' : 'customer_provided',
+          evidence: m.afterStart
+            ? [{ level: 'customer', text: 'You said this was bought after ' + U.fmtDate(S, 'long') + '. New assets start at $0; record the purchase as a transaction (financed with ' + m.lender + ').' }, { level: 'note', text: 'Your accountant adds it to the ' + S.slice(0, 4) + ' depreciation schedule.' }]
+            : [{ level: 'customer', text: 'Purchase price you entered. Bought after ' + U.fmtDate(set.periodEnd) + '; financed with ' + m.lender + ' (loan balance ' + U.money(m.loanCents) + ').' }, { level: 'note', text: 'Your accountant adds it to the ' + (set.taxYear + 1) + ' depreciation schedule.' }],
           sourceRefs: [],
           docIds: [set.docId],
           status: 'ready',
@@ -1352,7 +1391,7 @@
     });
   }
 
-  const Engine = { evaluate, POLICY, FIELD_INFO, KINDS, ASSET_GROUPS, historyBalanceAt, historyFindings, nameMatches, matchesBusiness, titleCase, describeFinding };
+  const Engine = { evaluate, POLICY, FIELD_INFO, KINDS, SHEET_SECTIONS, ASSET_GROUPS, historyBalanceAt, historyFindings, nameMatches, matchesBusiness, titleCase, describeFinding };
   root.Engine = Engine;
   if (typeof module !== 'undefined') module.exports = Engine;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -277,10 +277,10 @@
       '<div class="form-grid">' +
       field('Account Type', esc(a.type) + ' <span class="muted small">· ' + termLabel + '</span>') +
       field('Name', esc(a.name) + (p.before && p.before.name !== a.name ? ' <span class="was">' + esc(p.before.name) + '</span>' : '')) +
-      field('Direction', esc(a.direction), 'Set automatically for this account type. You don’t need to change it.') +
+      field('Direction', esc(a.direction), a.type === 'Accumulated Depreciation' ? 'Credit, because it reduces the value of the assets above. This is the one account here where Direction matters.' : 'Set automatically for this account type. You don’t need to change it.') +
       field('Starting balance', '<b class="tabnum">' + (a.startingBalanceCents != null ? U.money(a.startingBalanceCents) : '—') + '</b>' + (p.before && p.status !== 'applied' ? ' <span class="was">' + U.money(p.before.startingBalanceCents) + '</span>' : ''), a.group === 'liability' ? 'Principal only. Interest is tagged as an expense when you pay it.' : a.type === 'Accumulated Depreciation' ? 'Shown as a negative asset. It reduces the value of the assets above.' : null) +
-      field('Starting date', U.fmtDate(a.startingDate, 'numeric'), 'The day your books start in Ambrook.') +
-      (a.disconnect ? field('Bank connection', '<span class="st-warn">' + icon('link', 15) + '</span> Disconnect', 'Loan connections don’t send payments, so the balance goes stale. Payments you tag will keep it current.') : a.lender ? field('Lender', esc(a.lender)) : '') +
+      field('Starting date', U.fmtDate(a.startingDate, 'numeric'), p.basis === 'new_after_start' ? 'You can change it to the day you bought it or took out the loan. With a $0 balance, your books’ start date works too.' : 'The day your books start in Ambrook.') +
+      (a.stopSync ? field('Bank connection', '<span class="st-warn">' + icon('link', 15) + '</span> Stop Sync (keeps history)', 'Loan connections don’t send payments, so the balance goes stale. Stopping sync keeps the connection’s transactions; payments you tag keep the balance current.') : a.lender ? field('Lender', esc(a.lender)) : '') +
       '</div>' +
       '<div><div class="sub-title">How we got this number</div>' + evidenceChain(p, c, ev, st) + '</div>' +
       (c ? '<div><div class="sub-title">Checks</div>' + V.checks(c.checks) + '</div>' : set ? '<div><div class="sub-title">Checks</div>' + V.checks(set.checks) + '</div>' : '') +
@@ -384,18 +384,34 @@
     const a = st.store.accounts.find((x) => x.id === id);
     if (!a) return head('Account') + '<div class="panel-body">Not found.</div>';
     const src = a.source;
-    const field = (label, value) => '<div class="field"><div class="label">' + label + '</div><div class="box readonly">' + value + '</div></div>';
     const p = src ? ev.proposals.find((x) => x.id === src.proposalId) : null;
+    const sheet = Engine.SHEET_SECTIONS.find((x) => x.key === (a.sheet || V.sheetFor(a)));
+    const edit = '<button class="icon-btn" data-act="toast" data-msg="Editing isn’t simulated here. In Ambrook: click the pencil, enter the new value, Save." aria-label="Edit">' + icon('pencil', 14) + '</button>';
+    const field = (label, value, editable) => '<div class="detail-row"><div class="label">' + label + '</div><div class="v">' + value + '</div>' + (editable ? edit : '<span></span>') + '</div>';
+    const conn = a.connection;
+    const connLabel = conn ? { connected: 'Connected', sync_stopped: 'Sync stopped', disconnected: 'Disconnected' }[conn.status] || conn.status : '';
+    const direction = a.type === 'Accumulated Depreciation' ? 'Credit' : a.group === 'liability' || a.group === 'equity' ? 'Credit' : 'Debit';
+    const details =
+      '<div><div class="sub-title">Details</div><div class="details">' +
+      field('Account Name', esc(a.name), true) +
+      field('Account Type', esc(a.type) + (sheet ? ' <span class="muted small">· ' + esc(sheet.label) + '</span>' : ''), true) +
+      field('Starting Date', U.fmtDate(a.startingDate, 'numeric'), true) +
+      field('Starting Balance', '<b class="tabnum">' + U.money(a.startingBalanceCents) + '</b>', true) +
+      field('Direction', direction, false) +
+      (conn ? field('Connection', esc(connLabel) + ' · ' + esc(conn.provider) + ' · last synced ' + U.fmtDate(conn.lastSynced), false) : '') +
+      '</div>' +
+      (src && src.basis !== 'new_after_start' ? '<div class="xsmall muted" style="margin-top:6px">If this number turns out wrong, edit Starting Balance here with the new evidence. Don’t use Adjust Balance to cover missing transactions.</div>' : '') +
+      '</div>';
     return (
-      head(esc(a.name), esc(a.type) + (src ? ' · added by balance sheet setup' : a.connection ? ' · connected via ' + esc(a.connection.provider) : '')) +
-      '<div class="panel-body stack-lg"><div class="form-grid">' +
-      field('Account Type', esc(a.type)) + field('Name', esc(a.name)) + field('Starting balance', '<b class="tabnum">' + U.money(a.startingBalanceCents) + '</b>') + field('Starting date', U.fmtDate(a.startingDate, 'numeric')) +
-      (a.connection ? field('Connection', esc(a.connection.status) + ' · last synced ' + U.fmtDate(a.connection.lastSynced)) : '') + '</div>' +
-      (a.connection && a.connection.note ? '<div class="callout ' + (a.group === 'liability' && a.connection.status === 'connected' ? 'warn' : 'plain') + ' small">' + icon('info', 16) + '<div>' + esc(a.connection.note) + '</div></div>' : '') +
+      head(esc(a.name), esc(a.type) + (src ? ' · added by balance sheet setup' : conn ? ' · connected via ' + esc(conn.provider) : '')) +
+      '<div class="panel-body stack-lg">' +
+      (conn && conn.note ? '<div class="callout ' + (a.group === 'liability' && conn.status === 'connected' ? 'warn' : 'plain') + ' small">' + icon('info', 16) + '<div>' + esc(conn.note) + '</div></div>' : '') +
       (src
         ? '<div><div class="sub-title">Where this came from</div><div class="chain">' + src.evidence.map((t) => '<div class="chain-step"><div>' + esc(t) + '</div></div>').join('') + '<div class="chain-step result"><div class="lvl">Applied ' + App.timeAgo(src.appliedAt) + '</div><div class="small mono">' + esc(src.applyId) + ' · v' + esc(src.version) + '</div></div></div></div>' +
           '<div class="row" style="flex-wrap:wrap">' + (src.docIds || []).map((d) => '<button class="btn btn-secondary btn-sm" data-act="open-doc" data-doc="' + esc(d) + '">' + icon('file', 14) + esc(App.docMeta(d) ? App.docMeta(d).filename : d) + '</button>').join('') + (p ? '<button class="btn btn-ghost btn-sm" data-act="open-panel" data-type="proposal" data-id="' + esc(p.id) + '">Full evidence' + icon('chevron-right', 14) + '</button>' : '') + '</div>'
         : '<div class="callout plain small">' + icon('info', 16) + '<div>' + (a.origin === 'bank_connection' ? 'Starting balance came from the bank connection, not a statement.' : 'Created before setup.') + '</div></div>') +
+      details +
+      '<div class="xsmall muted">' + (conn ? 'Remove Account offers Hide the Account, Stop Sync (keeps its history) or Close Account.' : 'Remove Account offers Close Account (keeps history) or Delete Account.') + ' Closing needs a $0 balance.</div>' +
       '</div>'
     );
   }
@@ -454,12 +470,33 @@
         '<div class="xsmall muted" style="padding:6px 10px 4px">Changing this re-runs every check. Balances dated for one start don’t carry to another.</div></div>'
       );
     }
+    if (m.id === 'new-account') {
+      const item = (act, ic, title, d, extra) => '<button ' + act + '>' + icon(ic, 16, 'muted') + '<div><div class="strong">' + title + (extra || '') + '</div><div class="d">' + d + '</div></div></button>';
+      return (
+        '<div class="menu" style="left:' + m.x + 'px;top:' + m.y + 'px;width:340px">' +
+        item('data-act="toast" data-msg="Manual entry isn’t simulated in this prototype. Guided setup drafts these accounts for you."', 'plus', 'New Balance Sheet Account', 'Choose an account type, then enter the name, starting date and starting balance.') +
+        item('data-act="toast" data-msg="Import isn’t simulated here. Guided setup exports approved balances in the template’s columns (Review → Export)."', 'grid', 'Import Spreadsheet', 'Accounts Excel template: Account Name, Account Type, Opening Date, Opening Balance.') +
+        '<a class="menu-link" href="#/setup">' + icon('sparkles', 16, 'muted') + '<div><div class="strong">Guided setup <span class="nav-new">NEW</span></div><div class="d">Upload statements and schedules. We draft the balances with their evidence for you to approve.</div></div></a>' +
+        '</div>'
+      );
+    }
+    if (m.id === 'balance-tips') {
+      return (
+        '<div class="menu" style="left:' + m.x + 'px;top:' + m.y + 'px;width:360px;padding:12px 14px" data-act="noop"><div class="stack-sm small">' +
+        '<div><b>Starting Date</b> is the day your books start in Ambrook, or the day you bought the asset or took on the loan if that came later.</div>' +
+        '<div><b>Starting Balance</b> is the balance on that date: cost for assets you already owned, what you owed for loans. Anything bought after you start opens at $0 and gets its value from transactions.</div>' +
+        '<div><b>Direction</b> only matters for accounts that reduce a section, like Accumulated Depreciation (Credit).</div>' +
+        '<div><b>Loan connections go stale.</b> Stop Sync keeps the history; tag each payment’s principal as a Liability Adjustment and the interest as an expense.</div>' +
+        '</div></div>'
+      );
+    }
     if (m.id === 'tips') {
       return (
         '<div class="menu" style="left:' + m.x + 'px;top:' + m.y + 'px;width:360px;padding:12px 14px" data-act="noop"><div class="stack-sm small">' +
         '<div><b>Use principal, not payoff.</b> Payoff includes interest to a date. The balance sheet tracks what’s left of the loan itself.</div>' +
         '<div><b>Loans are positive liabilities.</b> A $50,000 loan shows as $50,000 owed. It isn’t entered as a negative.</div>' +
-        '<div><b>Don’t rely on loan connections.</b> Banks don’t send loan payments, so connected loan balances go stale.</div>' +
+        '<div><b>Don’t rely on loan connections.</b> Banks don’t send loan payments, so connected loan balances go stale. Stop Sync keeps the history.</div>' +
+        '<div><b>Bought it after your start?</b> New assets and loans open at $0. The purchase and the loan come in as transactions.</div>' +
         '<div><b>Interest is an expense.</b> Split each loan payment: principal lowers the loan, interest goes on your P&L.</div>' +
         '</div></div>'
       );

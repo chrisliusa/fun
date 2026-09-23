@@ -59,19 +59,20 @@
         if (p.action === 'create') {
           const acc = Object.assign({}, p.account, { id: 'acc_' + U.hash(p.id), origin: 'balance_sheet_setup', source });
           delete acc.direction;
-          delete acc.disconnect;
+          delete acc.stopSync;
           next.push(acc);
           items.push({ proposalId: p.id, version: p.version, action: 'create', accountId: acc.id, name: acc.name, before: null, after: { startingBalanceCents: acc.startingBalanceCents, startingDate: acc.startingDate } });
         } else {
           const acc = next.find((x) => x.id === p.target.id);
-          const before = { name: acc.name, startingBalanceCents: acc.startingBalanceCents, startingDate: acc.startingDate, connection: U.clone(acc.connection || null), source: U.clone(acc.source || null), type: acc.type, section: acc.section, term: acc.term };
+          const before = { name: acc.name, startingBalanceCents: acc.startingBalanceCents, startingDate: acc.startingDate, connection: U.clone(acc.connection || null), source: U.clone(acc.source || null), type: acc.type, section: acc.section, sheet: acc.sheet, term: acc.term };
           acc.name = p.account.name;
           acc.startingBalanceCents = p.account.startingBalanceCents;
           acc.startingDate = p.account.startingDate;
           acc.type = p.account.type;
           acc.section = p.account.section;
+          acc.sheet = p.account.sheet;
           acc.term = p.account.term;
-          if (p.account.disconnect && acc.connection) acc.connection = Object.assign({}, acc.connection, { status: 'disconnected', note: 'Disconnected during setup; balance is now maintained from tagged payments.' });
+          if (p.account.stopSync && acc.connection) acc.connection = Object.assign({}, acc.connection, { status: 'sync_stopped', note: 'Sync stopped during setup. The connection’s history is kept; the balance is now maintained from tagged payments.' });
           acc.source = source;
           items.push({ proposalId: p.id, version: p.version, action: 'update', accountId: acc.id, name: acc.name, before, after: { startingBalanceCents: acc.startingBalanceCents, startingDate: acc.startingDate } });
         }
@@ -93,7 +94,7 @@
       else {
         const acc = accounts.find((a) => a.id === it.accountId);
         if (!acc) continue;
-        Object.assign(acc, { name: it.before.name, startingBalanceCents: it.before.startingBalanceCents, startingDate: it.before.startingDate, type: it.before.type, section: it.before.section, term: it.before.term });
+        Object.assign(acc, { name: it.before.name, startingBalanceCents: it.before.startingBalanceCents, startingDate: it.before.startingDate, type: it.before.type, section: it.before.section, sheet: it.before.sheet, term: it.before.term });
         if (it.before.connection) acc.connection = it.before.connection;
         if (it.before.source) acc.source = it.before.source;
         else delete acc.source;
@@ -118,7 +119,20 @@
     return t;
   }
 
-  const Store = { create, apply, undo, totals, applyKey };
+  // Approved new accounts in the columns of Ambrook's Accounts Excel template, as an alternative to Apply.
+  // Updates to accounts that already exist aren't imports: they're edits under the account's Details.
+  function importTemplateCsv(proposals) {
+    const cell = (v) => (/[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v));
+    const mdy = (iso) => { const [y, m, d] = iso.split('-').map(Number); return m + '/' + d + '/' + y; };
+    const creates = proposals.filter((p) => p.action === 'create' && p.account.startingBalanceCents != null);
+    const updates = proposals.filter((p) => p.action === 'update');
+    const rows = [['Account Name', 'Account Type', 'Opening Date', 'Opening Balance']].concat(
+      creates.map((p) => [p.account.name, p.account.type, mdy(p.account.startingDate), (p.account.startingBalanceCents / 100).toFixed(2)])
+    );
+    return { csv: rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n', creates, updates };
+  }
+
+  const Store = { create, apply, undo, totals, applyKey, importTemplateCsv };
   root.Store = Store;
   if (typeof module !== 'undefined') module.exports = Store;
 })(typeof window !== 'undefined' ? window : globalThis);
