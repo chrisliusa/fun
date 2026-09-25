@@ -1,0 +1,622 @@
+<title>Nouri Capacity Teardown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root{
+  --bg:#f3f5f2; --surface:#fcfcfb; --ink:#121a16; --ink-2:#44514a; --muted:#6f7a74;
+  --rule:#dbe1dc; --grid:#e4e7e2; --axis:#bcc2bb; --accent:#1d6b57; --accent-soft:#e2eee8;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --neutral:#9aa39d;
+  --good:#0f7a3c; --bad:#b93a2e;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e1311; --surface:#161c19; --ink:#edf2ee; --ink-2:#b7c2bb; --muted:#8a958f;
+    --rule:#28302c; --grid:#232a26; --axis:#3b443f; --accent:#6cc7a8; --accent-soft:#1a2a24;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --neutral:#6d7771;
+    --good:#4cc07a; --bad:#ef7b6f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e1311; --surface:#161c19; --ink:#edf2ee; --ink-2:#b7c2bb; --muted:#8a958f;
+  --rule:#28302c; --grid:#232a26; --axis:#3b443f; --accent:#6cc7a8; --accent-soft:#1a2a24;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --neutral:#6d7771;
+  --good:#4cc07a; --bad:#ef7b6f;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:20px;padding-block:40px 80px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.005em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,64px)}
+h2{font-size:clamp(28px,3.6vw,38px)}
+h3{font-size:22px;font-weight:600}
+p{margin:0}
+.prose{max-width:68ch;display:grid;gap:14px;color:var(--ink-2)}
+.prose strong{color:var(--ink);font-weight:600}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+section{display:grid;gap:22px;padding-block:44px;border-top:1px solid var(--rule)}
+header.top{display:grid;gap:18px;padding-block:8px 36px}
+.lede{font-size:19px;line-height:1.55;color:var(--ink-2);max-width:62ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--muted)}
+/* scorecard */
+.board{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.cell{background:var(--surface);padding:22px 22px 20px;display:grid;gap:10px;align-content:start}
+.cell .k{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(52px,7vw,76px);line-height:.9;color:var(--ink)}
+.big small{font-size:.45em;color:var(--muted);font-weight:600;margin-left:4px}
+.mid{font-family:var(--display);font-weight:700;font-size:48px;line-height:.9}
+.slash{display:grid;grid-template-columns:repeat(5,auto);justify-content:start;column-gap:10px;row-gap:2px;font-family:var(--mono)}
+.slash b{font-size:20px;font-weight:600;color:var(--ink);letter-spacing:.02em}
+.slash span{font-size:20px;color:var(--muted);font-weight:500}
+.slash i{font-style:normal;font-size:11.5px;color:var(--muted);letter-spacing:.08em}
+.delta{font-size:14px;color:var(--ink-2)}
+.delta b{font-weight:600;color:var(--ink)}
+.def{font-size:14px;color:var(--ink-2);line-height:1.5}
+/* callouts and lists */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:20px;display:grid;gap:12px;align-content:start;min-width:0}
+.card h3{font-size:20px}
+.facts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.facts li{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:baseline;font-size:15px;color:var(--ink-2)}
+.facts li b{font-family:var(--mono);font-weight:600;font-size:15px;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.short{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.short li{display:grid;grid-template-columns:28px 1fr;gap:10px;color:var(--ink-2);max-width:80ch}
+.short li::before{counter-increment:s;content:counter(s);font-family:var(--mono);font-weight:600;color:var(--accent)}
+.short li strong{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;padding:2px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);text-transform:uppercase;vertical-align:2px}
+/* charts */
+.chart{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px 18px 12px;display:grid;gap:8px;min-width:0}
+.chart .ct{font-weight:600;font-size:15px;color:var(--ink)}
+.chart .cs{font-size:13px;color:var(--muted);line-height:1.4}
+.plot{width:100%;position:relative}
+.plot svg{display:block;width:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend i.box{height:10px;width:10px;border-radius:2px;vertical-align:0}
+.gridline{stroke:var(--grid);stroke-width:1}
+.baseline{stroke:var(--axis);stroke-width:1}
+.tick{fill:var(--muted);font-size:11px;font-family:var(--sans);font-variant-numeric:tabular-nums}
+.lbl{fill:var(--ink-2);font-size:12px;font-family:var(--sans)}
+.lblb{fill:var(--ink);font-size:12px;font-weight:600;font-family:var(--sans);font-variant-numeric:tabular-nums}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.c1{stroke:var(--s1);fill:var(--s1)} .c2{stroke:var(--s2);fill:var(--s2)} .c3{stroke:var(--s3);fill:var(--s3)} .c4{stroke:var(--s4);fill:var(--s4)} .cn{stroke:var(--neutral);fill:var(--neutral)}
+.ln.c1,.ln.c2,.ln.c3,.ln.c4,.ln.cn{fill:none}
+.bg1{background:var(--s1)} .bg2{background:var(--s2)} .bg3{background:var(--s3)} .bg4{background:var(--s4)} .bgn{background:var(--neutral)}
+.dot{stroke:var(--surface);stroke-width:2}
+.hair{stroke:var(--axis);stroke-width:1}
+.bar{cursor:default;outline:none}
+.bar:hover,.bar:focus{opacity:.82}
+.bar:focus-visible{stroke:var(--ink);stroke-width:2}
+.hit{fill:transparent}
+.band{fill:var(--accent-soft)}
+#tip{position:fixed;z-index:10;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.12);min-width:140px;display:grid;gap:3px}
+#tip .th{font-size:11.5px;color:var(--muted)}
+#tip .tr{display:grid;grid-template-columns:14px auto 1fr;gap:6px;align-items:center}
+#tip .tr i{height:3px;border-radius:2px;display:block}
+#tip .tr b{font-family:var(--mono);font-weight:600}
+#tip .tr span{color:var(--ink-2)}
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:none}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td .rule-id{font-family:var(--mono);font-weight:600;color:var(--accent);margin-right:6px}
+td.grp{font-family:var(--display);font-weight:600;font-size:18px;background:var(--accent-soft);color:var(--ink)}
+.formula{font-family:var(--mono);font-size:13.5px;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:12px 16px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:6px 26px}
+.formula b{color:var(--ink);font-weight:600}
+details{border:1px solid var(--rule);border-radius:10px;background:var(--surface);padding:14px 18px}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:10px}
+details ul{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--ink-2);font-size:14.5px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){
+  .board{grid-template-columns:1fr}
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .wrap{padding-inline:16px;padding-block:24px 60px}
+  .facts li{grid-template-columns:78px 1fr}
+  .slash{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Hey Nouri · Chief of Staff exercise · data 1 Jul – 30 Sep 2026, pulled Mon 21 Sep</div>
+  <h1>Where the clinician dollar goes</h1>
+  <p class="lede">We pay for about 1,430 clinician hours a week. About 60% of them become a delivered session. The rest is idle contracted time, no-shows and late cancellations, and a price premium on hourly work. The shortfall comes from three leaks. Each one is measurable, and each one has a rule that fixes it.</p>
+  <div class="meta"><span>26,421 sessions · 77 clinicians · 2,941 patients</span><span>Run-rate = average of the weeks of 31 Aug, 7 Sep and 14 Sep</span><span>$ at illustrative rates ($45/hr RD, $120/hr MD contracted; hourly × 1.2)</span></div>
+</header>
+
+<section aria-labelledby="s-score" style="border-top:none;padding-top:0">
+  <div class="eyebrow">The scorecard</div>
+  <h2 id="s-score">Three numbers to run clinical ops on</h2>
+  <div class="board" role="group" aria-label="Scorecard">
+    <div class="cell">
+      <div class="k">1 · Care per dollar (CPD)</div>
+      <div class="big">65.8<small>¢</small></div>
+      <div class="slash" role="img" aria-label="Fill 0.830, Show 0.851, Rate 0.932"><b>.830</b><span>/</span><b>.851</b><span>/</span><b>.932</b><i>FILL</i><i></i><i>SHOW</i><i></i><i>RATE</i></div>
+      <p class="delta">Was <b>75.0¢</b> in the week of 6 Jul. Target <b>80¢</b> in 90 days.</p>
+      <p class="def">Cents of clinical care (session and messaging hours valued at contracted rates) bought per $1 of clinician pay. It splits exactly into three factors, one per leak.</p>
+    </div>
+    <div class="cell">
+      <div class="k">2 · Quality start rate (QS%)</div>
+      <div class="mid">36%</div>
+      <p class="delta">Target <b>56%</b>. Median 7.0 days from first MD booking to first RD session.</p>
+      <p class="def">The share of families who book a first MD visit and have their first RD session <em>delivered</em> within 8 days, which is the 1–4 + 1–4 day promise. It measures speed and conversion in one number, and it is the guardrail on CPD.</p>
+    </div>
+    <div class="cell">
+      <div class="k">3 · Show-rate lift (SRL)</div>
+      <div class="mid">±7.5 <span style="font-size:.5em;color:var(--muted)">pts</span></div>
+      <p class="delta">RD spread is <b>2.5×</b> what chance explains (3.0 pts).</p>
+      <p class="def">Per RD: attendance minus what the same families would be expected to show, given their tenure, time slot and month. It measures what the clinician controls, separately from how many families routing sends them. It sets routing priority and coaching.</p>
+    </div>
+  </div>
+
+  <div class="formula"><b>CPD = FILL × SHOW × RATE</b><span>FILL = (care + missed) ÷ paid hours</span><span>SHOW = care ÷ (care + missed)</span><span>RATE = spend at contract prices ÷ actual spend</span></div>
+
+  <div class="grid2">
+    <div class="prose">
+      <p><strong>Why this composite.</strong> OPS works because it adds two things measured in the same currency. CPD does the same for dollars. Every paid hour ends up in exactly one bucket: delivered care, a booked session the family missed, or contracted time nobody booked. Every dollar sits at either the contract rate or the hourly rate. Multiply the three ratios and you get care per dollar exactly. When CPD moves, the slash line tells you which leak moved.</p>
+      <p><strong>RD and MD leak differently.</strong> RD CPD is 64.8¢ (.770 / .867 / .971), so its problem is FILL: an idle bench. MD CPD is 67.4¢ (.935 / .828 / .871), so its problems are RATE and SHOW: hourly-heavy staffing and first-visit no-shows. The same metric points each team at a different fix.</p>
+      <p><strong>Why a separate speed number.</strong> CPD can be gamed by booking families further out and packing the calendar. QS% catches that. Any change that raises CPD but lowers QS% gets rolled back. Speed also shows up in revenue: each extra day between the MD visit and the first RD session lowers the chance a family ever starts care by about 1.3 points.</p>
+    </div>
+    <div class="chart">
+      <div class="ct">CPD and its three factors, by week</div>
+      <div class="cs">Care per dollar fell 9 cents over the summer. FILL fell with it; SHOW and RATE barely moved.</div>
+      <div class="legend" id="lg-cpd"></div>
+      <div class="plot" id="ch-cpd"></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s-short">
+  <div class="eyebrow">The short version</div>
+  <h2 id="s-short">What the data says</h2>
+  <ol class="short">
+    <li><span><strong>We hired contracted RDs faster than demand grew, then routed new families around them.</strong> Contracted RD hours tripled (355 → 1,045 a week) while RD delivered hours grew 1.9×. Contracted RDs are 64.5% utilized, about 271 idle paid hours a week, yet the share of new families sent to hourly RDs rose from about 10% to 45%. A contracted RD now costs more per delivered hour ($82) than an hourly one ($74).</span></li>
+    <li><span><strong>The reserved weekly slot loses 40% of booked RD time, and most of the loss is predictable.</strong> After two missed sessions in a row, a family shows up for the next one only 39% of the time; after five, 7.5%. In September, families on a two-miss streak held 16% of kid-session bookings and produced 31% of the undelivered time. Of cancellations made with more than 24 hours' notice, 59% are never refilled.</span></li>
+    <li><span><strong>14% of "family" cancellations are actually the clinician's.</strong> These are whole days cancelled for PTO, plus RD54's departure. Only about 15% of them get rebooked. 26 of RD54's 66 families have not been re-homed.</span></li>
+    <li><span><strong>Speed to care decides whether families start care.</strong> If the first RD session happens within 2 days of the MD visit, 95% of families start care. If it takes more than 14 days, 67% do. Today only 32% of hand-offs happen within 4 days, and that rate ranges from 12% to 57% depending on which MD books the session. Only 63% of families who book an MD visit ever start RD care.</span></li>
+    <li><span><strong>The MD layer is 78% hourly.</strong> 18% of first visits are no-shows, and hourly MDs are paid for those. Three hourly MDs bill 19–27 hours a week, every week, which is steady enough to put on a contract.</span></li>
+    <li><span><strong>Fixing it is mostly rules, not hiring.</strong> Twelve booking, routing and contract rules take CPD from 65.8¢ to about 80¢. At today's volume that is 12.8% less spend (about $590k a year at the illustrative rates), about 79 more care hours a week, and QS% from 36% to about 56%.</span></li>
+  </ol>
+</section>
+
+<section aria-labelledby="s-fill">
+  <div class="eyebrow">Leak 1 · FILL = .830</div>
+  <h2 id="s-fill">We bought capacity ahead of demand, then routed families around it</h2>
+  <div class="grid2">
+    <div class="chart">
+      <div class="ct">Contracted RD hours paid vs RD hours delivered, per week</div>
+      <div class="cs">Paid contract hours are counted from each clinician's first session.</div>
+      <div class="legend" id="lg-cap"></div>
+      <div class="plot" id="ch-cap"></div>
+    </div>
+    <div class="chart">
+      <div class="ct">Share of new RD families sent to hourly RDs</div>
+      <div class="cs">First kid session is the 45-minute initial. September weeks in orange; the 21 Sep bar is bookings made so far.</div>
+      <div class="plot" id="ch-route"></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <h3>It's routing, not availability</h3>
+      <p class="def">Under-used contracted RDs work the same windows as the hourly RDs getting new families: 81% of their sessions fall between 3pm and 9pm ET, versus 77% for hourly RDs. The idle hours are in bookable time. New families just aren't being put into them.</p>
+    </div>
+    <div class="card">
+      <h3>Good RDs are going unused</h3>
+      <p class="def">RD7 has +9 pts show-rate lift, is 39% utilized, and received 0 new families since 31 Aug. RD30, RD6 and RD40 are in the same position. Meanwhile 143 new families went to hourly RDs over the same period.</p>
+    </div>
+    <div class="card">
+      <h3>Paying for no care</h3>
+      <p class="def">MD14 (15 hrs a week, 1 session since July), RD3 (17 hrs, nothing since 13 Aug), RD44 (13 hrs, nothing since 5 Sep) and RD54 (28 hrs, every session cancelled since 7 Sep) add up to 73 contracted hours, about $4.4k a week if still on payroll. New hires also start at their full contract: RD49 is 11% utilized on 35 hours.</p>
+    </div>
+  </div>
+  <ul class="facts">
+    <li><b>56%</b><span>of next week's contracted RD hours are booked (586 of 1,045), before any cancellations. Hourly RDs have 185 hours booked, and the hourly panel grows from 316 to 389 families next week.</span></li>
+    <li><b>62–73%</b><span>contracted RD utilization across 1–3 minutes per message. The finding holds whatever messaging time you assume.</span></li>
+    <li><b>83%</b><span>is the break-even point at a 1.2× hourly premium. Below it, a contracted hour costs more per delivered hour than an hourly one.</span></li>
+  </ul>
+</section>
+
+<section aria-labelledby="s-show">
+  <div class="eyebrow">Leak 2 · SHOW = .851, and the slots behind FILL</div>
+  <h2 id="s-show">The reserved weekly slot leaks, and the leak is predictable</h2>
+  <div class="grid2">
+    <div class="chart">
+      <div class="ct">What happens to RD booked hours in a week</div>
+      <div class="cs">Run-rate, 993 booked hours per week. Refilled = the clinician saw someone else in that slot.</div>
+      <div class="legend" id="lg-wf"></div>
+      <div class="plot" id="ch-wf"></div>
+    </div>
+    <div class="chart">
+      <div class="ct">Chance a family shows up, by misses in a row before the session</div>
+      <div class="cs">RD kid sessions, clinician-absence days excluded. n = 9,801 / 2,414 / 817 / 422 / 240 / 536.</div>
+      <div class="plot" id="ch-streak"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="prose">
+      <p><strong>Out-of-sample test.</strong> I tagged every September kid session using only that family's earlier sessions. Families on a two-miss streak held 16.4% of bookings but attended 26% of them, which made up 30.7% of all undelivered time. Adding families with a history below 50% attendance brings it to 41% of the waste from 23% of the bookings, all visible a week ahead. A family's first four sessions predict its next four (r = 0.54).</p>
+      <p><strong>Cancellations with notice aren't used.</strong> 59% of slots cancelled with more than 24 hours' notice are never refilled. Families waiting for a first RD session wait a median of 6 days, while those open slots go unused.</p>
+    </div>
+    <div class="prose">
+      <p><strong>Some losses are on the supply side.</strong> A clinician-day where every session was cancelled is an absence, not a coincidence. That accounts for 14% of all RD cancellations and 6% of booked RD hours, and only about 15% get rebooked. With a dedicated-RD model and no cover, the family just loses the week.</p>
+      <p><strong>The school year moved the slots.</strong> Attendance for 11am–2pm ET sessions fell from 64% to 43% after 24 Aug. Summer bookings that no longer fit the school day are still sitting on RD calendars.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s-rate">
+  <div class="eyebrow">Leak 3 · RATE = .932, plus the front door</div>
+  <h2 id="s-rate">The MD layer runs at hourly prices, and a slow hand-off loses families</h2>
+  <div class="grid2">
+    <div class="chart">
+      <div class="ct">Families who ever start RD care, by days from MD visit to first RD session</div>
+      <div class="cs">Families who booked their first MD visit 6 Jul – 23 Aug (at least 4 weeks to convert). Blue bars meet the 1–4 day target.</div>
+      <div class="plot" id="ch-hand"></div>
+    </div>
+    <div class="chart">
+      <div class="ct">New-family funnel, 6 Jul – 23 Aug cohort</div>
+      <div class="cs">1,099 families booked a first MD visit.</div>
+      <div class="plot" id="ch-funnel"></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <h3>The hand-off depends on the MD</h3>
+      <p class="def">The share of first RD sessions booked within 4 days of the MD visit ranges from 57% (MD23) down to 21% (MD22, the busiest MD for first visits) and 12% (MD13). Contracted RDs have idle time, so this is a booking-process problem, not a capacity problem.</p>
+    </div>
+    <div class="card">
+      <h3>First visits leak</h3>
+      <p class="def">18.3% of first MD visits are no-shows and 8.4% are late cancellations. Hourly MDs are paid for both, about 33 MD hours a week. Only 67% of families keep their first MD booking.</p>
+    </div>
+    <div class="card">
+      <h3>Steady hourly MDs</h3>
+      <p class="def">MD26, MD52 and MD22 bill 19–27 hours every week, and MD21 about 13. At 83% expected use, contracting them is cheaper. MD follow-up cadence is on protocol (median 28 days), so that is not a lever.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s-more">
+  <div class="eyebrow">Also in the data</div>
+  <h2 id="s-more">Smaller findings to put on the backlog</h2>
+  <div class="grid2">
+    <ul class="facts">
+      <li><b>55%</b><span>of established families had no parent check-in in the window, although the care model includes one. Families with parent sessions attend 6.6 pts more of their kid sessions (a correlation). 67% of parent sessions sit in the 3–9pm peak, even though parents could meet while the kids are at school.</span></li>
+      <li><b>~435 h</b><span>of RD messaging in August (17,405 messages at 1.5 minutes each), about 18% of session time. Messages per family vary 14× across RDs (1.4 to 19.4), with no link to attendance.</span></li>
+    </ul>
+    <ul class="facts">
+      <li><b>+20 / −13</b><span>the range of show-rate lift across RDs, from RD74 at the top to RD32 at the bottom. RD74 shows what a top RD can do at full utilization.</span></li>
+      <li><b>230</b><span>past sessions are still "In draft" (notes not finalized), concentrated in RD57, RD70 and MD25. PAT87 is a placeholder patient booked across 32 clinicians and is excluded from the analysis.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section aria-labelledby="s-rules">
+  <div class="eyebrow">The redesign</div>
+  <h2 id="s-rules">Twelve rules, each tied to the metric it moves</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th style="min-width:300px">Rule (what changes)</th><th>Moves</th><th style="min-width:220px">Expected impact</th></tr></thead>
+      <tbody>
+        <tr><td class="grp" colspan="3">Allocation: who gets the family</td></tr>
+        <tr><td><span class="rule-id">R1</span><strong>Contracted-first routing.</strong> The booking tool offers RD slots only from contracted RDs below 85% trailing-2-week utilization, ranked by show-rate lift, then utilization gap, within the family's time window. Hourly RDs are shown only if no contracted slot exists within 4 days, or for a licensure or language gap. This week, move the 44 new families booked with hourly RDs to contracted RDs before their first session; they haven't met their RD yet, so there's no continuity cost.</td><td class="num">FILL, RATE</td><td>Moves about 72 hourly-RD hours a week into idle contracted time: +3.3¢, about $3.9k a week.</td></tr>
+        <tr><td><span class="rule-id">R2</span><strong>Hiring gate.</strong> No new contracted RD offers while contracted RD utilization is below 80% (trailing 4 weeks). No new hourly RD onboarding except for a named licensure or language gap. The gate reopens at 85%.</td><td class="num">FILL</td><td>Stops the gap from growing. At about 30 hours a week of added demand each week, growth absorbs the rest of the bench in 4–6 weeks.</td></tr>
+        <tr><td><span class="rule-id">R3</span><strong>Contract sizing by the newsvendor rule.</strong> Guaranteed hours = the 17th percentile of each clinician's trailing 8 weeks of productive hours, excluding PTO, reset quarterly. Convert MD26 (~26h), MD52 (~23h), MD22 (~19h), MD21 (~13h) and MD17 (~10h). Raise RD76 (13 → 22), RD55 (28 → 33) and MD16 (25 → 29). New RDs start on a ramp (hourly or a 10-hour guarantee) until their panel reaches 25 families.</td><td class="num">RATE</td><td>+1.9¢, about $2.1k a week on the MD conversions alone.</td></tr>
+        <tr><td><span class="rule-id">R4</span><strong>Roster audit this week.</strong> MD14, RD3, RD44 and RD54 against payroll. RD54's 26 un-homed families go to high-lift RDs with spare capacity (RD7, RD30, RD6, RD40).</td><td class="num">FILL</td><td>+3.4¢, up to $4.4k a week if the contracts are still paid.</td></tr>
+        <tr><td class="grp" colspan="3">Slots: what happens to a booked hour</td></tr>
+        <tr><td><span class="rule-id">R5</span><strong>Two-miss rule and Flex tier.</strong> After 2 misses in a row (no-show, late cancel, or cancel without rebooking), the family's reserved weekly slot is released. The family keeps the same RD but books from that RD's open slots up to 7 days ahead. Three attended sessions in a row earn the reserved slot back.</td><td class="num">SHOW, FILL</td><td>Releases about 95 prime-time hours a week, enough capacity for 3–4 weeks of growth without hiring. Continuity is kept.</td></tr>
+        <tr><td><span class="rule-id">R6</span><strong>Instant refill.</strong> Every cancellation with more than 24 hours' notice triggers an automatic text offer to that RD's Flex families and to new families waiting for a first RD session, first to accept gets it.</td><td class="num">FILL</td><td>Refill rate 41% → 65%: +48 care hours a week, +2.8¢.</td></tr>
+        <tr><td><span class="rule-id">R7</span><strong>72-hour confirm-to-keep</strong> for Flex families and any family with a miss in their last 4 sessions. Unconfirmed at 48 hours means the slot is released to R6.</td><td class="num">SHOW</td><td>Turns late cancellations into refillable early ones.</td></tr>
+        <tr><td><span class="rule-id">R8</span><strong>Buddy RD cover.</strong> Every RD has one named buddy in the same time band. PTO needs 14 days' notice, and the buddy covers that week with shared notes. When an RD leaves, every family is re-homed within 5 business days, before any session is cancelled.</td><td class="num">FILL</td><td>Covers half of the 60 hours a week lost to absences: +30 care hours, +1.7¢.</td></tr>
+        <tr><td><span class="rule-id">R9</span><strong>Seasonal re-slot.</strong> At school start and each semester change, every family in a 9am–3pm local slot gets offered a new time.</td><td class="num">SHOW</td><td>Addresses the midday drop from 64% to 43% attendance.</td></tr>
+        <tr><td><span class="rule-id">R10</span><strong>Parent check-ins move off-peak.</strong> Default parent sessions to school-day hours, when parents are free, and target 80% coverage.</td><td class="num">FILL, quality</td><td>Fills daytime contracted hours, frees peak slots, and closes a gap in the care model.</td></tr>
+        <tr><td class="grp" colspan="3">Front door: how a family starts</td></tr>
+        <tr><td><span class="rule-id">R11</span><strong>Book the RD initial at sign-up.</strong> When the parent books the first MD visit, they also pick their first RD session 1–4 days after it, from the R1 pool. MDs stop booking RD sessions during the visit.</td><td class="num">QS%</td><td>Hand-offs within 4 days go from about a third to 80%. QS% goes from 36% to about 56%, and about 6 more families a week start care (≈320 a year).</td></tr>
+        <tr><td><span class="rule-id">R12</span><strong>First-visit no-show program.</strong> First MD visit booked no more than 4 days out. Confirmation at booking, reminders at 24 hours and 1 hour with one-tap reschedule, and a tech-check link. A no-show gets an automatic rebook offer within the hour, and the MD uses the empty time for inbound messages and refills.</td><td class="num">SHOW, QS%</td><td>First-visit no-shows go from 18% to 10%: +1.0¢, about $1.1k a week, and more families kept.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid2">
+    <div class="chart">
+      <div class="ct">Care per dollar bridge: today → after the rules</div>
+      <div class="cs">Today's volume, about 10–12 weeks. Each step builds on the one before. Growth is excluded; every extra 10 care hours a week that lands in idle contracted time adds another 0.6¢.</div>
+      <div class="plot" id="ch-bridge"></div>
+    </div>
+    <div class="prose">
+      <p><strong>After the rules, the slash line reads .960 / .869 / .960 for 80.0¢.</strong> FILL does most of the work because that is where the money leaks. Spend drops about $11.4k a week (12.8%), and about 79 more care hours a week land in time that is already paid for.</p>
+      <p><strong>What isn't counted.</strong> The two-miss rule releases about 95 prime-time hours a week, and about 121 idle contracted hours are still left to fill. That capacity absorbs growth without hiring. Faster hand-offs add about 6 families a week who start care from the same acquisition spend.</p>
+      <p><strong>Continuity and speed are protected.</strong> Families keep their RD under Flex and buddy cover. R11 is the change that raises QS%. The only rule a family might feel as a downgrade is R5, and it applies only after two misses in a row.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s-kpi">
+  <div class="eyebrow">The operating system</div>
+  <h2 id="s-kpi">Weekly dashboard, reviewed every Monday</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Tier</th><th style="min-width:200px">KPI</th><th>Today</th><th>90-day target</th><th style="min-width:260px">Trigger → action</th><th>Owner</th></tr></thead>
+      <tbody id="kpi"></tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="s-method">
+  <div class="eyebrow">Method and assumptions</div>
+  <h2 id="s-method">How the numbers were built</h2>
+  <details>
+    <summary>Assumptions to challenge in Q&amp;A</summary>
+    <ul>
+      <li><strong>Pay rates are placeholders.</strong> The brief gives none. $45/hr RD and $120/hr MD contracted, with hourly at 1.2× per the brief. All hour and percentage findings hold regardless; dollar figures scale with the real rates, which you can enter in the model.</li>
+      <li><strong>Messaging costs 1.5 minutes of clinician time per message sent.</strong> Contracted RD utilization ranges from 62% to 73% across 1–3 minutes. July has no message data, so the weekly CPD trend uses August rates for July.</li>
+      <li><strong>Contracted pay starts in the week of a clinician's first session.</strong> Over-contract hours are paid at the contracted rate. Past sessions still "In draft" count as delivered.</li>
+      <li><strong>A clinician absence</strong> is a clinician-day with at least 3 sessions, all cancelled. A slot counts as <strong>refilled</strong> when the same clinician held another session overlapping it.</li>
+      <li><strong>Not in the data:</strong> sign-up timestamps (so sign-up → first MD visit can't be measured), clinician availability blocks, licensure by state, and revenue per session. R1 assumes contracted RDs are licensed where the families are. Check licensure before rollout.</li>
+      <li>The bridge is at today's volume and 10–12 weeks out. Routing moves 40% of hourly-RD hours, based on hourly panels shrinking about 3% a week with no new intake.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Files</summary>
+    <ul>
+      <li><span class="mono">heynouri_cos/analysis.py</span> recomputes every number here from the raw workbook and writes <span class="mono">output/metrics.json</span> and <span class="mono">output/tables/*.csv</span>.</li>
+      <li><span class="mono">heynouri_cos/output/HeyNouri_Capacity_Model.xlsx</span> is the working model: Scorecard, KPIs, Impact bridge, per-clinician economics, contract sizing and the rest. Every dollar figure is a live formula driven from the Inputs tab.</li>
+    </ul>
+  </details>
+</section>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const D = {"cpd_weekly":[{"wk":"2026-07-06","CPD":0.7496,"FILL":0.9651,"SHOW":0.8596,"RATE":0.9036,"spend":52842.0,"care_h":608.0},{"wk":"2026-07-13","CPD":0.7155,"FILL":0.9173,"SHOW":0.847,"RATE":0.9209,"spend":49007.0,"care_h":569.3},{"wk":"2026-07-20","CPD":0.7218,"FILL":0.8949,"SHOW":0.8701,"RATE":0.9269,"spend":52592.0,"care_h":627.5},{"wk":"2026-07-27","CPD":0.693,"FILL":0.8668,"SHOW":0.8601,"RATE":0.9296,"spend":64008.0,"care_h":731.2},{"wk":"2026-08-03","CPD":0.7028,"FILL":0.8771,"SHOW":0.8611,"RATE":0.9305,"spend":68904.0,"care_h":792.4},{"wk":"2026-08-10","CPD":0.6497,"FILL":0.8128,"SHOW":0.8534,"RATE":0.9366,"spend":77480.0,"care_h":834.3},{"wk":"2026-08-17","CPD":0.6646,"FILL":0.834,"SHOW":0.8487,"RATE":0.9389,"spend":79366.0,"care_h":901.7},{"wk":"2026-08-24","CPD":0.6272,"FILL":0.7907,"SHOW":0.8479,"RATE":0.9355,"spend":81186.0,"care_h":858.9},{"wk":"2026-08-31","CPD":0.6728,"FILL":0.8581,"SHOW":0.8438,"RATE":0.9292,"spend":86444.0,"care_h":964.7},{"wk":"2026-09-07","CPD":0.6356,"FILL":0.8019,"SHOW":0.8483,"RATE":0.9344,"spend":87407.0,"care_h":933.5},{"wk":"2026-09-14","CPD":0.6566,"FILL":0.8181,"SHOW":0.8597,"RATE":0.9335,"spend":94551.0,"care_h":1042.0}],"weekly":[{"wk":"2026-07-06","rd_cap":355.0,"rd_c":283.2,"rd_h":91.2,"md_c":27.1,"md_h":120.3,"util":0.798},{"wk":"2026-07-13","rd_cap":433.0,"rd_c":291.2,"rd_h":74.8,"md_c":24.4,"md_h":85.6,"util":0.673},{"wk":"2026-07-20","rd_cap":502.0,"rd_c":333.5,"rd_h":80.8,"md_c":26.8,"md_h":86.9,"util":0.664},{"wk":"2026-07-27","rd_cap":573.0,"rd_c":396.7,"rd_h":93.9,"md_c":34.3,"md_h":101.5,"util":0.692},{"wk":"2026-08-03","rd_cap":639.0,"rd_c":448.0,"rd_h":81.5,"md_c":38.2,"md_h":115.1,"util":0.701},{"wk":"2026-08-10","rd_cap":827.0,"rd_c":465.3,"rd_h":101.6,"md_c":39.8,"md_h":113.8,"util":0.563},{"wk":"2026-08-17","rd_cap":862.0,"rd_c":543.9,"rd_h":97.4,"md_c":37.8,"md_h":107.6,"util":0.631},{"wk":"2026-08-24","rd_cap":875.0,"rd_c":501.6,"rd_h":95.5,"md_c":26.0,"md_h":120.7,"util":0.573},{"wk":"2026-08-31","rd_cap":893.0,"rd_c":539.9,"rd_h":124.2,"md_c":39.0,"md_h":139.8,"util":0.605},{"wk":"2026-09-07","rd_cap":992.0,"rd_c":524.0,"rd_h":122.8,"md_c":35.3,"md_h":127.4,"util":0.528},{"wk":"2026-09-14","rd_cap":1045.0,"rd_c":586.2,"rd_h":146.2,"md_c":39.2,"md_h":145.5,"util":0.561}],"routing":[{"wk":"2026-07-06","contracted":90,"hourly":21,"hourly_share":0.189},{"wk":"2026-07-13","contracted":97,"hourly":9,"hourly_share":0.085},{"wk":"2026-07-20","contracted":120,"hourly":9,"hourly_share":0.07},{"wk":"2026-07-27","contracted":101,"hourly":27,"hourly_share":0.211},{"wk":"2026-08-03","contracted":112,"hourly":15,"hourly_share":0.118},{"wk":"2026-08-10","contracted":118,"hourly":23,"hourly_share":0.163},{"wk":"2026-08-17","contracted":109,"hourly":8,"hourly_share":0.068},{"wk":"2026-08-24","contracted":86,"hourly":15,"hourly_share":0.149},{"wk":"2026-08-31","contracted":96,"hourly":32,"hourly_share":0.25},{"wk":"2026-09-07","contracted":87,"hourly":22,"hourly_share":0.202},{"wk":"2026-09-14","contracted":96,"hourly":43,"hourly_share":0.309},{"wk":"2026-09-21","contracted":53,"hourly":44,"hourly_share":0.454}],"waterfall":{"Clinician absence":{"h":60.5,"sessions":134.0,"share":0.061},"Delivered":{"h":591.8,"sessions":1187.0,"share":0.596},"Early cancel, never refilled":{"h":117.9,"sessions":249.0,"share":0.119},"Early cancel, refilled":{"h":105.4,"sessions":217.0,"share":0.106},"Late cancel (<24h)":{"h":89.8,"sessions":182.0,"share":0.09},"No-show":{"h":27.8,"sessions":54.0,"share":0.028}},"p_attend_after_streak":[{"misses":0,"p":0.708,"n":9801},{"misses":1,"p":0.606,"n":2414},{"misses":2,"p":0.393,"n":817},{"misses":3,"p":0.332,"n":422},{"misses":4,"p":0.254,"n":240},{"misses":5,"p":0.075,"n":536}],"handoff_vs_start":[{"band":"0-2","n":150,"first_show":0.76,"started":0.953},{"band":"3-4","n":108,"first_show":0.676,"started":0.88},{"band":"5-7","n":217,"first_show":0.677,"started":0.885},{"band":"8-10","n":119,"first_show":0.689,"started":0.924},{"band":"11-14","n":95,"first_show":0.495,"started":0.737},{"band":"15+","n":123,"first_show":0.48,"started":0.667}],"funnel":{"booked_md":1099,"completed_md":857,"rd_booked":813,"rd_started":693},"bridge":[{"step":"Today","cpd":0.6581},{"step":"Roster clean-up (ghost contracts)","cpd":0.6923},{"step":"Contracted-first routing","cpd":0.7254},{"step":"Newsvendor contracts for steady hourly clinicians","cpd":0.7445},{"step":"First-MD-visit no-show programme","cpd":0.7548},{"step":"Instant refill of cancelled slots","cpd":0.7828},{"step":"Buddy-RD absence cover","cpd":0.8003}],"kpis":[{"tier":"1","name":"Care per dollar (CPD)","base":"65.8\u00a2","target":"80\u00a2","action":"Down 2 weeks running: read the slash line to find which leak moved","owner":"CoS"},{"tier":"1","name":"Quality start rate (QS%)","base":"36%","target":"56%","action":"Never trade QS for CPD: roll back any CPD gain that lowers QS","owner":"CoS / Growth"},{"tier":"1","name":"RDs with show-rate lift \u2264 \u221210 pts","base":"4","target":"0","action":"Pause new families; pair with a top-quartile RD for 4 weeks","owner":"Clinical lead"},{"tier":"2","name":"FILL","base":".830","target":".960","action":"Below .85: routing or refill problem; check R1, R6","owner":"Clinical ops"},{"tier":"2","name":"SHOW","base":".851","target":".869","action":"Below .84: check the miss-streak queue and confirmations (R5, R7, R12)","owner":"Care ops"},{"tier":"2","name":"RATE","base":".932","target":".960","action":"Below .95: hourly mix too high for the current bench (R1, R3)","owner":"Clinical ops"},{"tier":"3","name":"Contracted RD utilization","base":"64.5%","target":"85%","action":"Below 80%: hiring gate closed. Over 100% for 3 weeks: raise that contract","owner":"Clinical ops"},{"tier":"3","name":"New families to contracted RDs","base":"69%","target":"90%","action":"Below 90% while contracted RDs are under 85%: fix the booking rule","owner":"Clinical ops"},{"tier":"3","name":"Refill rate, >24h cancellations","base":"41%","target":"65%","action":"Below 50%: check the offer engine and waiting-list depth","owner":"Care ops"},{"tier":"3","name":"Families on a 2-miss streak holding a slot","base":"255/wk","target":"0","action":"Any: release the slot within 24h and move the family to Flex","owner":"Care ops"},{"tier":"3","name":"Uncovered clinician-absence hours","base":"60 h/wk","target":"0","action":"PTO with under 14 days notice: manager review; buddy covers","owner":"Clinical ops"},{"tier":"3","name":"First-MD-visit show rate","base":"73%","target":"85%","action":"Below 80%: audit reminders and confirmations","owner":"Growth"},{"tier":"3","name":"MD visit \u2192 first RD \u2264 4 days","base":"32%","target":"80%","action":"Below 70%: check RD-initial slot supply for the next 4 days","owner":"Care ops"},{"tier":"3","name":"Parent check-in coverage","base":"45%","target":"80%","action":"Low RD: move their parent sessions into school-day hours","owner":"Clinical lead"},{"tier":"3","name":"Notes not finalized > 72h","base":"230","target":"0","action":"Daily list to managers","owner":"Clinical ops"},{"tier":"3","name":"Contracted clinicians with 0 sessions in 14 days","base":"4","target":"0","action":"Same-day payroll and roster review","owner":"Finance"}]};
+
+const NS = 'http://www.w3.org/2000/svg';
+const tip = document.getElementById('tip');
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function txt(parent, x, y, s, cls, anchor) {
+  const t = el('text', {x, y, class: cls || 'tick', 'text-anchor': anchor || 'start'}, parent);
+  t.textContent = s;
+  return t;
+}
+const pct = v => (v * 100).toFixed(1) + '%';
+const pct0 = v => Math.round(v * 100) + '%';
+const cents = v => (v * 100).toFixed(1) + '¢';
+const hrs = v => Math.round(v).toLocaleString() + ' h';
+const wkl = s => { const d = new Date(s + 'T00:00:00'); return d.toLocaleString('en-US', {month: 'short', day: 'numeric'}); };
+
+function showTip(evt, head, rows) {
+  tip.replaceChildren();
+  const h = document.createElement('div'); h.className = 'th'; h.textContent = head; tip.appendChild(h);
+  rows.forEach(r => {
+    const row = document.createElement('div'); row.className = 'tr';
+    const i = document.createElement('i'); i.className = r.cls ? 'bg' + r.cls : ''; if (!r.cls) i.style.background = 'transparent';
+    const b = document.createElement('b'); b.textContent = r.v;
+    const sp = document.createElement('span'); sp.textContent = r.n;
+    row.append(i, b, sp); tip.appendChild(row);
+  });
+  tip.hidden = false;
+  let x, y;
+  if (evt.clientX !== undefined && evt.type !== 'focus') { x = evt.clientX; y = evt.clientY; }
+  else { const b = evt.target.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top; }
+  const w = tip.offsetWidth, hgt = tip.offsetHeight;
+  let left = x + 14; if (left + w > window.innerWidth - 8) left = x - w - 14;
+  let top = y - hgt - 10; if (top < 8) top = y + 16;
+  tip.style.left = Math.max(8, left) + 'px'; tip.style.top = top + 'px';
+}
+function hideTip() { tip.hidden = true; }
+
+function legend(id, items, box) {
+  const lg = document.getElementById(id); if (!lg) return;
+  lg.replaceChildren();
+  items.forEach(it => {
+    const s = document.createElement('span');
+    const i = document.createElement('i'); i.className = 'bg' + it.cls + (box ? ' box' : '');
+    s.append(i, document.createTextNode(it.name)); lg.appendChild(s);
+  });
+}
+
+/* ---------- line chart with crosshair ---------- */
+function lineChart(id, cfg) {
+  const host = document.getElementById(id); host.replaceChildren();
+  const W = Math.max(300, host.clientWidth), H = cfg.h || 260;
+  const m = {l: cfg.ml || 44, r: cfg.mr || 86, t: 12, b: 28};
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': cfg.aria}, host);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, n = cfg.x.length;
+  const X = i => m.l + (n === 1 ? 0 : i * iw / (n - 1));
+  const Y = v => m.t + ih - (v - cfg.y0) / (cfg.y1 - cfg.y0) * ih;
+  cfg.ticks.forEach(t => { el('line', {x1: m.l, x2: m.l + iw, y1: Y(t), y2: Y(t), class: t === cfg.y0 ? 'baseline' : 'gridline'}, svg); txt(svg, m.l - 8, Y(t) + 4, cfg.tfmt(t), 'tick', 'end'); });
+  const step = Math.ceil(n / Math.max(2, Math.floor(iw / 70)));
+  cfg.x.forEach((d, i) => { if (i === n - 1 || (i % step === 0 && X(n - 1) - X(i) >= 56)) txt(svg, X(i), H - 8, wkl(d), 'tick', 'middle'); });
+  cfg.series.forEach(s => {
+    const dstr = s.v.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ');
+    el('path', {d: dstr, class: 'ln ' + 'c' + s.cls}, svg);
+    el('circle', {cx: X(n - 1), cy: Y(s.v[n - 1]), r: 4, class: 'dot c' + s.cls}, svg);
+  });
+  // direct end labels with simple collision nudging
+  const ends = cfg.series.map(s => ({s, y: Y(s.v[n - 1])})).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+  ends.forEach(e => txt(svg, X(n - 1) + 9, e.y + 4, e.s.short + ' ' + cfg.vfmt(e.s.v[n - 1]), 'lblb'));
+  const hair = el('line', {y1: m.t, y2: m.t + ih, class: 'hair', visibility: 'hidden'}, svg);
+  const ov = el('rect', {x: m.l, y: m.t, width: iw, height: ih, class: 'hit', tabindex: 0, 'aria-label': cfg.aria + ' (use arrow keys)'}, svg);
+  let cur = n - 1;
+  const show = (i, evt) => {
+    cur = i; hair.setAttribute('x1', X(i)); hair.setAttribute('x2', X(i)); hair.setAttribute('visibility', 'visible');
+    showTip(evt, 'Week of ' + wkl(cfg.x[i]), cfg.series.map(s => ({cls: s.cls, v: cfg.vfmt(s.v[i]), n: s.name})));
+  };
+  ov.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); const px = (e.clientX - r.left) * W / r.width; show(Math.max(0, Math.min(n - 1, Math.round((px - m.l) / iw * (n - 1)))), e); });
+  ov.addEventListener('pointerleave', () => { hair.setAttribute('visibility', 'hidden'); hideTip(); });
+  ov.addEventListener('focus', e => show(cur, e));
+  ov.addEventListener('blur', () => { hair.setAttribute('visibility', 'hidden'); hideTip(); });
+  ov.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); show(Math.max(0, Math.min(n - 1, cur + (e.key === 'ArrowRight' ? 1 : -1))), {target: ov, type: 'focus'}); } });
+}
+
+/* ---------- column chart ---------- */
+function columnChart(id, cfg) {
+  const host = document.getElementById(id); host.replaceChildren();
+  const W = Math.max(300, host.clientWidth), H = cfg.h || 240;
+  const m = {l: 40, r: 8, t: 22, b: cfg.mb || 30};
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': cfg.aria}, host);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b, n = cfg.labels.length;
+  const band = iw / n, bw = Math.min(24, band * 0.62);
+  const Y = v => m.t + ih - v / cfg.y1 * ih;
+  cfg.ticks.forEach(t => { el('line', {x1: m.l, x2: m.l + iw, y1: Y(t), y2: Y(t), class: t === 0 ? 'baseline' : 'gridline'}, svg); txt(svg, m.l - 8, Y(t) + 4, cfg.tfmt(t), 'tick', 'end'); });
+  cfg.labels.forEach((lab, i) => {
+    const cx = m.l + band * i + band / 2, v = cfg.values[i], y = Y(v), h = Y(0) - y;
+    const cls = cfg.clsFor ? cfg.clsFor(i) : '1';
+    const r = Math.min(4, h / 2);
+    const d = `M${cx - bw / 2} ${Y(0)} V${y + r} Q${cx - bw / 2} ${y} ${cx - bw / 2 + r} ${y} H${cx + bw / 2 - r} Q${cx + bw / 2} ${y} ${cx + bw / 2} ${y + r} V${Y(0)} Z`;
+    const g = el('g', {class: 'bar', tabindex: 0, role: 'img', 'aria-label': `${cfg.tipHead(i)}: ${cfg.vfmt(v)}`}, svg);
+    el('rect', {x: cx - band / 2, y: m.t, width: band, height: ih, class: 'hit'}, g);
+    el('path', {d, class: 'c' + cls, style: cfg.opacityFor ? `opacity:${cfg.opacityFor(i)}` : ''}, g);
+    if (!cfg.labelEvery || i % cfg.labelEvery === 0 || i === n - 1 || (cfg.labelIf && cfg.labelIf(i))) txt(svg, cx, y - 6, cfg.vfmt(v), 'lblb', 'middle');
+    if (i === n - 1 || ((!cfg.xEvery || i % cfg.xEvery === 0) && (n - 1 - i) * band >= 52)) txt(svg, cx, H - (cfg.mb ? cfg.mb - 16 : 10), lab, 'tick', 'middle');
+    const on = e => showTip(e, cfg.tipHead(i), cfg.tipRows(i));
+    g.addEventListener('pointermove', on); g.addEventListener('focus', on);
+    g.addEventListener('pointerleave', hideTip); g.addEventListener('blur', hideTip);
+  });
+}
+
+/* ---------- horizontal bars ---------- */
+function hbar(id, cfg) {
+  const host = document.getElementById(id); host.replaceChildren();
+  const W = Math.max(300, host.clientWidth);
+  const narrow = W < 460;
+  const lw = narrow ? 128 : 190, rh = 30, H = cfg.rows.length * rh + 8;
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': cfg.aria}, host);
+  const iw = W - lw - 70, max = cfg.max;
+  el('line', {x1: lw, x2: lw, y1: 0, y2: H - 4, class: 'baseline'}, svg);
+  cfg.rows.forEach((r, i) => {
+    const y = i * rh + 6, w = Math.max(2, r.v / max * iw), bh = 18;
+    const g = el('g', {class: 'bar', tabindex: 0, role: 'img', 'aria-label': `${r.label}: ${cfg.vfmt(r.v)}`}, svg);
+    el('rect', {x: 0, y: y - 4, width: W, height: rh, class: 'hit'}, g);
+    const rr = Math.min(4, w / 2);
+    el('path', {d: `M${lw} ${y} H${lw + w - rr} Q${lw + w} ${y} ${lw + w} ${y + rr} V${y + bh - rr} Q${lw + w} ${y + bh} ${lw + w - rr} ${y + bh} H${lw} Z`, class: 'c' + r.cls}, g);
+    txt(svg, lw - 10, y + 13, narrow && r.shortLabel ? r.shortLabel : r.label, 'lbl', 'end');
+    txt(svg, lw + w + 8, y + 13, cfg.vfmt(r.v), 'lblb');
+    const on = e => showTip(e, r.label, cfg.tipRows(r));
+    g.addEventListener('pointermove', on); g.addEventListener('focus', on);
+    g.addEventListener('pointerleave', hideTip); g.addEventListener('blur', hideTip);
+  });
+}
+
+/* ---------- waterfall (bridge) ---------- */
+function bridge(id, steps) {
+  const host = document.getElementById(id); host.replaceChildren();
+  const W = Math.max(300, host.clientWidth);
+  const narrow = W < 520;
+  const lw = narrow ? 118 : 200, rh = 32, H = steps.length * rh + 30;
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Care per dollar bridge'}, host);
+  const lo = 0.60, hi = 0.82, iw = W - lw - 60;
+  const X = v => lw + (v - lo) / (hi - lo) * iw;
+  [0.60, 0.65, 0.70, 0.75, 0.80].forEach(t => { el('line', {x1: X(t), x2: X(t), y1: 0, y2: H - 22, class: 'gridline'}, svg); txt(svg, X(t), H - 6, Math.round(t * 100) + '¢', 'tick', 'middle'); });
+  steps.forEach((s, i) => {
+    const y = i * rh + 6, bh = 20;
+    const total = i === 0 || i === steps.length - 1;
+    const a = total ? lo : steps[i - 1].cpd, b = s.cpd;
+    const x0 = X(Math.min(a, b)), x1 = X(Math.max(a, b));
+    const g = el('g', {class: 'bar', tabindex: 0, role: 'img', 'aria-label': `${s.step}: ${cents(b)}`}, svg);
+    el('rect', {x: 0, y: y - 5, width: W, height: rh, class: 'hit'}, g);
+    el('rect', {x: x0, y, width: Math.max(2, x1 - x0), height: bh, rx: 3, class: total ? 'c1' : 'c3'}, g);
+    if (!total) el('line', {x1: X(a), x2: X(a), y1: y - 12, y2: y + bh, class: 'hair'}, svg);
+    txt(svg, lw - 10, y + 14, narrow ? s.short : s.step, 'lbl', 'end');
+    txt(svg, x1 + 8, y + 14, total ? cents(b) : '+' + ((b - a) * 100).toFixed(1) + '¢', 'lblb');
+    const on = e => showTip(e, s.step, [{cls: total ? '1' : '3', v: cents(b), n: total ? 'care per dollar' : 'after this step'}].concat(total ? [] : [{v: '+' + ((b - a) * 100).toFixed(1) + '¢', n: 'this step'}]));
+    g.addEventListener('pointermove', on); g.addEventListener('focus', on);
+    g.addEventListener('pointerleave', hideTip); g.addEventListener('blur', hideTip);
+  });
+}
+
+function render() {
+  // 1. CPD trend
+  const cw = D.cpd_weekly;
+  const S1 = [
+    {name: 'Care per dollar', short: 'CPD', cls: '1', v: cw.map(r => r.CPD)},
+    {name: 'FILL', short: 'FILL', cls: '2', v: cw.map(r => r.FILL)},
+    {name: 'SHOW', short: 'SHOW', cls: '3', v: cw.map(r => r.SHOW)},
+    {name: 'RATE', short: 'RATE', cls: '4', v: cw.map(r => r.RATE)}];
+  legend('lg-cpd', S1);
+  lineChart('ch-cpd', {x: cw.map(r => r.wk), series: S1, y0: 0.5, y1: 1.0, ticks: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0], tfmt: pct0, vfmt: pct, aria: 'Care per dollar and its factors by week', mr: 92});
+  // 2. capacity vs delivered
+  const wk = D.weekly;
+  const S2 = [
+    {name: 'Contracted RD hours paid', short: 'Paid', cls: '1', v: wk.map(r => r.rd_cap)},
+    {name: 'Delivered by contracted RDs', short: 'Contracted', cls: '3', v: wk.map(r => r.rd_c)},
+    {name: 'Delivered by hourly RDs', short: 'Hourly', cls: '2', v: wk.map(r => r.rd_h)}];
+  legend('lg-cap', S2);
+  lineChart('ch-cap', {x: wk.map(r => r.wk), series: S2, y0: 0, y1: 1100, ticks: [0, 250, 500, 750, 1000], tfmt: v => v.toLocaleString(), vfmt: hrs, aria: 'Contracted RD capacity versus delivered hours', mr: 118});
+  // 3. routing share
+  const rt = D.routing;
+  columnChart('ch-route', {labels: rt.map(r => wkl(r.wk)), values: rt.map(r => r.hourly_share), y1: 0.5, ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5], tfmt: pct0, vfmt: pct0,
+    xEvery: 2, labelEvery: 99, labelIf: i => i >= rt.length - 3 || i === 0,
+    clsFor: i => i >= rt.length - 4 ? '2' : 'n', opacityFor: i => i === rt.length - 1 ? 0.6 : 1,
+    tipHead: i => 'Week of ' + wkl(rt[i].wk) + (i === rt.length - 1 ? ' (bookings so far)' : ''),
+    tipRows: i => [{cls: '2', v: pct(rt[i].hourly_share), n: 'to hourly RDs'}, {v: rt[i].hourly + ' / ' + (rt[i].hourly + rt[i].contracted), n: 'new families'}],
+    aria: 'Share of new families routed to hourly RDs by week'});
+  // 4. waterfall of booked hours
+  const wf = D.waterfall;
+  const order = [['Delivered', '1', 'Delivered'], ['Early cancel, refilled', '1', 'Early cx, refilled'], ['Early cancel, never refilled', '2', 'Early cx, not refilled'], ['Late cancel (<24h)', '2', 'Late cancel'], ['Clinician absence', '2', 'Clinician absence'], ['No-show', '2', 'No-show']];
+  legend('lg-wf', [{name: 'Care happened in the slot', cls: '1'}, {name: 'Slot lost', cls: '2'}], true);
+  hbar('ch-wf', {rows: order.map(o => ({label: o[0], shortLabel: o[2], v: wf[o[0]].h, cls: o[1], share: wf[o[0]].share, sessions: wf[o[0]].sessions})), max: 620, vfmt: v => Math.round(v) + ' h',
+    tipRows: r => [{cls: r.cls, v: Math.round(r.v) + ' h/wk', n: 'booked hours'}, {v: pct(r.share), n: 'of booked'}, {v: Math.round(r.sessions), n: 'sessions/wk'}], aria: 'Outcomes of booked RD hours per week'});
+  // 5. streak
+  const st = D.p_attend_after_streak;
+  columnChart('ch-streak', {labels: st.map(r => r.misses === 5 ? '5+' : String(r.misses)), values: st.map(r => r.p), y1: 0.8, ticks: [0, 0.2, 0.4, 0.6, 0.8], tfmt: pct0, vfmt: pct0,
+    clsFor: i => i >= 2 ? '2' : '1', tipHead: i => (i === 5 ? '5+' : i) + ' misses in a row before the session', tipRows: i => [{cls: i >= 2 ? '2' : '1', v: pct(st[i].p), n: 'attended'}, {v: st[i].n.toLocaleString(), n: 'sessions'}], aria: 'Probability of attending by prior consecutive misses', mb: 34});
+  // 6. hand-off vs start
+  const hv = D.handoff_vs_start;
+  columnChart('ch-hand', {labels: hv.map(r => r.band + 'd'), values: hv.map(r => r.started), y1: 1, ticks: [0, 0.25, 0.5, 0.75, 1], tfmt: pct0, vfmt: pct0,
+    clsFor: i => i <= 1 ? '1' : '2', tipHead: i => hv[i].band + ' days from MD visit to first RD session', tipRows: i => [{cls: i <= 1 ? '1' : '2', v: pct(hv[i].started), n: 'ever started RD care'}, {v: pct(hv[i].first_show), n: 'attended the first RD session'}, {v: String(hv[i].n), n: 'families'}], aria: 'Share of families who start RD care by hand-off delay'});
+  // 7. funnel
+  const f = D.funnel;
+  hbar('ch-funnel', {rows: [
+    {label: 'Booked first MD visit', shortLabel: 'Booked MD', v: f.booked_md, cls: '1'},
+    {label: 'Completed MD visit', shortLabel: 'Completed MD', v: f.completed_md, cls: '1'},
+    {label: 'RD session booked', shortLabel: 'RD booked', v: f.rd_booked, cls: '1'},
+    {label: 'Started RD care', shortLabel: 'Started RD', v: f.rd_started, cls: '1'}], max: f.booked_md, vfmt: v => v.toLocaleString() + ' · ' + pct0(v / f.booked_md),
+    tipRows: r => [{cls: '1', v: r.v.toLocaleString(), n: 'families'}, {v: pct(r.v / f.booked_md), n: 'of MD bookings'}], aria: 'New family funnel'});
+  // 8. bridge
+  const shorts = ['Today', 'Roster audit', 'Routing', 'MD contracts', 'No-show prog.', 'Instant refill', 'Buddy cover', 'After'];
+  const steps = D.bridge.map((s, i) => ({...s, short: shorts[i]})).concat([{step: 'After the rules', short: 'After', cpd: D.bridge[D.bridge.length - 1].cpd}]);
+  bridge('ch-bridge', steps);
+}
+
+function kpis() {
+  const tb = document.getElementById('kpi');
+  D.kpis.forEach(k => {
+    const tr = document.createElement('tr');
+    [k.tier, k.name, k.base, k.target, k.action, k.owner].forEach((v, j) => {
+      const td = document.createElement('td');
+      if (j === 2 || j === 3) td.className = 'num';
+      if (j === 1 && k.tier === '1') { const s = document.createElement('strong'); s.textContent = v; td.appendChild(s); }
+      else td.textContent = v;
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+kpis();
+render();
+let rt;
+new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(render, 80); }).observe(document.querySelector('.wrap'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+</script>

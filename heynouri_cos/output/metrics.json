@@ -1,0 +1,1535 @@
+{
+ "facts": {
+  "sessions": 26421,
+  "clinicians": 77,
+  "patients": 2941,
+  "first": "2026-07-01",
+  "last": "2026-09-30",
+  "cutoff": "2026-09-21",
+  "past_in_draft": 230
+ },
+ "paid_hour_split": {
+  "Delivered sessions": 856.5,
+  "Messaging": 125.0,
+  "No-shows & late cancels": 161.4,
+  "Idle contracted time": 287.5
+ },
+ "paid_hours_total": 1430.4,
+ "cost_total_wk": 89138.0,
+ "rd_contracted": {
+  "contract_h": 976.7,
+  "deliv_h": 550.1,
+  "msg_h": 80.0,
+  "idle_h": 271.3,
+  "util": 0.645,
+  "n_below_50": 10,
+  "n_above_100": 4,
+  "idle_cost_wk": 12210.0
+ },
+ "sensitivity_min_per_msg": [
+  {
+   "min_per_msg": 1,
+   "util": 0.618,
+   "idle_h": 292.1
+  },
+  {
+   "min_per_msg": 1.5,
+   "util": 0.645,
+   "idle_h": 271.3
+  },
+  {
+   "min_per_msg": 2,
+   "util": 0.672,
+   "idle_h": 254.0
+  },
+  {
+   "min_per_msg": 3,
+   "util": 0.727,
+   "idle_h": 224.8
+  }
+ ],
+ "rd_util_by_clinician": [
+  {
+   "pid": "RD3",
+   "chrs": 17.0,
+   "util": 0.0,
+   "idle": 17.0
+  },
+  {
+   "pid": "RD44",
+   "chrs": 13.0,
+   "util": 0.0,
+   "idle": 13.0
+  },
+  {
+   "pid": "RD49",
+   "chrs": 23.3,
+   "util": 0.113,
+   "idle": 20.5
+  },
+  {
+   "pid": "RD37",
+   "chrs": 12.0,
+   "util": 0.184,
+   "idle": 9.0
+  },
+  {
+   "pid": "RD54",
+   "chrs": 28.0,
+   "util": 0.236,
+   "idle": 18.9
+  },
+  {
+   "pid": "RD7",
+   "chrs": 35.0,
+   "util": 0.39,
+   "idle": 20.4
+  },
+  {
+   "pid": "RD38",
+   "chrs": 13.0,
+   "util": 0.409,
+   "idle": 6.9
+  },
+  {
+   "pid": "RD4",
+   "chrs": 6.0,
+   "util": 0.418,
+   "idle": 2.9
+  },
+  {
+   "pid": "RD51",
+   "chrs": 11.7,
+   "util": 0.473,
+   "idle": 3.5
+  },
+  {
+   "pid": "RD58",
+   "chrs": 28.0,
+   "util": 0.476,
+   "idle": 13.0
+  },
+  {
+   "pid": "RD6",
+   "chrs": 28.0,
+   "util": 0.502,
+   "idle": 12.7
+  },
+  {
+   "pid": "RD50",
+   "chrs": 35.0,
+   "util": 0.511,
+   "idle": 9.8
+  },
+  {
+   "pid": "RD62",
+   "chrs": 15.0,
+   "util": 0.532,
+   "idle": 6.2
+  },
+  {
+   "pid": "RD32",
+   "chrs": 35.0,
+   "util": 0.535,
+   "idle": 9.0
+  },
+  {
+   "pid": "RD69",
+   "chrs": 28.0,
+   "util": 0.56,
+   "idle": 10.2
+  },
+  {
+   "pid": "RD72",
+   "chrs": 13.0,
+   "util": 0.561,
+   "idle": 5.0
+  },
+  {
+   "pid": "RD35",
+   "chrs": 18.7,
+   "util": 0.578,
+   "idle": 5.6
+  },
+  {
+   "pid": "RD70",
+   "chrs": 18.0,
+   "util": 0.582,
+   "idle": 6.8
+  },
+  {
+   "pid": "RD71",
+   "chrs": 35.0,
+   "util": 0.593,
+   "idle": 11.2
+  },
+  {
+   "pid": "RD29",
+   "chrs": 32.0,
+   "util": 0.609,
+   "idle": 9.7
+  },
+  {
+   "pid": "RD67",
+   "chrs": 13.0,
+   "util": 0.618,
+   "idle": 2.5
+  },
+  {
+   "pid": "RD30",
+   "chrs": 18.0,
+   "util": 0.625,
+   "idle": 3.2
+  },
+  {
+   "pid": "RD2",
+   "chrs": 18.0,
+   "util": 0.627,
+   "idle": 5.3
+  },
+  {
+   "pid": "RD36",
+   "chrs": 18.0,
+   "util": 0.636,
+   "idle": 4.9
+  },
+  {
+   "pid": "RD53",
+   "chrs": 28.0,
+   "util": 0.646,
+   "idle": 6.1
+  },
+  {
+   "pid": "RD5",
+   "chrs": 38.0,
+   "util": 0.654,
+   "idle": 10.9
+  },
+  {
+   "pid": "RD40",
+   "chrs": 18.0,
+   "util": 0.692,
+   "idle": 3.0
+  },
+  {
+   "pid": "RD61",
+   "chrs": 15.0,
+   "util": 0.707,
+   "idle": 2.5
+  },
+  {
+   "pid": "RD41",
+   "chrs": 28.0,
+   "util": 0.731,
+   "idle": 5.7
+  },
+  {
+   "pid": "RD31",
+   "chrs": 35.0,
+   "util": 0.732,
+   "idle": 7.6
+  },
+  {
+   "pid": "RD27",
+   "chrs": 28.0,
+   "util": 0.737,
+   "idle": 3.3
+  },
+  {
+   "pid": "RD65",
+   "chrs": 13.0,
+   "util": 0.763,
+   "idle": 1.9
+  },
+  {
+   "pid": "RD1",
+   "chrs": 35.0,
+   "util": 0.822,
+   "idle": 1.1
+  },
+  {
+   "pid": "RD34",
+   "chrs": 18.0,
+   "util": 0.839,
+   "idle": 1.0
+  },
+  {
+   "pid": "RD48",
+   "chrs": 28.0,
+   "util": 0.853,
+   "idle": 0.6
+  },
+  {
+   "pid": "RD42",
+   "chrs": 15.0,
+   "util": 0.855,
+   "idle": 0.8
+  },
+  {
+   "pid": "RD56",
+   "chrs": 25.0,
+   "util": 0.919,
+   "idle": 0.0
+  },
+  {
+   "pid": "RD45",
+   "chrs": 18.0,
+   "util": 0.979,
+   "idle": 0.0
+  },
+  {
+   "pid": "RD55",
+   "chrs": 28.0,
+   "util": 0.989,
+   "idle": 0.0
+  },
+  {
+   "pid": "RD74",
+   "chrs": 35.0,
+   "util": 0.993,
+   "idle": 0.0
+  },
+  {
+   "pid": "RD28",
+   "chrs": 20.0,
+   "util": 1.0,
+   "idle": 0.0
+  },
+  {
+   "pid": "RD39",
+   "chrs": 12.0,
+   "util": 1.004,
+   "idle": 0.0
+  },
+  {
+   "pid": "RD47",
+   "chrs": 15.0,
+   "util": 1.235,
+   "idle": 0.0
+  },
+  {
+   "pid": "RD76",
+   "chrs": 13.0,
+   "util": 1.255,
+   "idle": 0.0
+  }
+ ],
+ "ghost_contracts": [
+  {
+   "pid": "MD14",
+   "ptype": "MD",
+   "chrs": 15.0,
+   "why": "1 session ever (30 Jul); 0 messages in Sep",
+   "cost_wk": 1800.0
+  },
+  {
+   "pid": "RD3",
+   "ptype": "RD",
+   "chrs": 17.0,
+   "why": "5 sessions 10-13 Aug, none delivered; none since",
+   "cost_wk": 765.0
+  },
+  {
+   "pid": "RD44",
+   "ptype": "RD",
+   "chrs": 13.0,
+   "why": "last session 5 Sep; nothing booked",
+   "cost_wk": 585.0
+  },
+  {
+   "pid": "RD54",
+   "ptype": "RD",
+   "chrs": 28.0,
+   "why": "every session cancelled from 7 Sep; 0 future bookings",
+   "cost_wk": 1260.0
+  }
+ ],
+ "ramp_contracts": [
+  {
+   "pid": "RD35",
+   "chrs": 28.0,
+   "util": 0.578
+  },
+  {
+   "pid": "RD37",
+   "chrs": 18.0,
+   "util": 0.184
+  },
+  {
+   "pid": "RD39",
+   "chrs": 18.0,
+   "util": 1.004
+  },
+  {
+   "pid": "RD4",
+   "chrs": 18.0,
+   "util": 0.418
+  },
+  {
+   "pid": "RD49",
+   "chrs": 35.0,
+   "util": 0.113
+  },
+  {
+   "pid": "RD51",
+   "chrs": 35.0,
+   "util": 0.473
+  }
+ ],
+ "weekly": [
+  {
+   "wk": "2026-07-06",
+   "rd_cap": 355.0,
+   "rd_c": 283.2,
+   "rd_h": 91.2,
+   "md_c": 27.1,
+   "md_h": 120.3,
+   "util": 0.798
+  },
+  {
+   "wk": "2026-07-13",
+   "rd_cap": 433.0,
+   "rd_c": 291.2,
+   "rd_h": 74.8,
+   "md_c": 24.4,
+   "md_h": 85.6,
+   "util": 0.673
+  },
+  {
+   "wk": "2026-07-20",
+   "rd_cap": 502.0,
+   "rd_c": 333.5,
+   "rd_h": 80.8,
+   "md_c": 26.8,
+   "md_h": 86.9,
+   "util": 0.664
+  },
+  {
+   "wk": "2026-07-27",
+   "rd_cap": 573.0,
+   "rd_c": 396.7,
+   "rd_h": 93.9,
+   "md_c": 34.3,
+   "md_h": 101.5,
+   "util": 0.692
+  },
+  {
+   "wk": "2026-08-03",
+   "rd_cap": 639.0,
+   "rd_c": 448.0,
+   "rd_h": 81.5,
+   "md_c": 38.2,
+   "md_h": 115.1,
+   "util": 0.701
+  },
+  {
+   "wk": "2026-08-10",
+   "rd_cap": 827.0,
+   "rd_c": 465.3,
+   "rd_h": 101.6,
+   "md_c": 39.8,
+   "md_h": 113.8,
+   "util": 0.563
+  },
+  {
+   "wk": "2026-08-17",
+   "rd_cap": 862.0,
+   "rd_c": 543.9,
+   "rd_h": 97.4,
+   "md_c": 37.8,
+   "md_h": 107.6,
+   "util": 0.631
+  },
+  {
+   "wk": "2026-08-24",
+   "rd_cap": 875.0,
+   "rd_c": 501.6,
+   "rd_h": 95.5,
+   "md_c": 26.0,
+   "md_h": 120.7,
+   "util": 0.573
+  },
+  {
+   "wk": "2026-08-31",
+   "rd_cap": 893.0,
+   "rd_c": 539.9,
+   "rd_h": 124.2,
+   "md_c": 39.0,
+   "md_h": 139.8,
+   "util": 0.605
+  },
+  {
+   "wk": "2026-09-07",
+   "rd_cap": 992.0,
+   "rd_c": 524.0,
+   "rd_h": 122.8,
+   "md_c": 35.3,
+   "md_h": 127.4,
+   "util": 0.528
+  },
+  {
+   "wk": "2026-09-14",
+   "rd_cap": 1045.0,
+   "rd_c": 586.2,
+   "rd_h": 146.2,
+   "md_c": 39.2,
+   "md_h": 145.5,
+   "util": 0.561
+  }
+ ],
+ "new_to_hourly_since_0831": 143,
+ "routing": [
+  {
+   "wk": "2026-07-06",
+   "contracted": 90,
+   "hourly": 21,
+   "hourly_share": 0.189
+  },
+  {
+   "wk": "2026-07-13",
+   "contracted": 97,
+   "hourly": 9,
+   "hourly_share": 0.085
+  },
+  {
+   "wk": "2026-07-20",
+   "contracted": 120,
+   "hourly": 9,
+   "hourly_share": 0.07
+  },
+  {
+   "wk": "2026-07-27",
+   "contracted": 101,
+   "hourly": 27,
+   "hourly_share": 0.211
+  },
+  {
+   "wk": "2026-08-03",
+   "contracted": 112,
+   "hourly": 15,
+   "hourly_share": 0.118
+  },
+  {
+   "wk": "2026-08-10",
+   "contracted": 118,
+   "hourly": 23,
+   "hourly_share": 0.163
+  },
+  {
+   "wk": "2026-08-17",
+   "contracted": 109,
+   "hourly": 8,
+   "hourly_share": 0.068
+  },
+  {
+   "wk": "2026-08-24",
+   "contracted": 86,
+   "hourly": 15,
+   "hourly_share": 0.149
+  },
+  {
+   "wk": "2026-08-31",
+   "contracted": 96,
+   "hourly": 32,
+   "hourly_share": 0.25
+  },
+  {
+   "wk": "2026-09-07",
+   "contracted": 87,
+   "hourly": 22,
+   "hourly_share": 0.202
+  },
+  {
+   "wk": "2026-09-14",
+   "contracted": 96,
+   "hourly": 43,
+   "hourly_share": 0.309
+  },
+  {
+   "wk": "2026-09-21",
+   "contracted": 53,
+   "hourly": 44,
+   "hourly_share": 0.454
+  }
+ ],
+ "starved_rds": [
+  "RD3",
+  "RD38",
+  "RD44",
+  "RD54",
+  "RD6",
+  "RD62",
+  "RD7"
+ ],
+ "next_week": {
+  "contracted_booked_h": 585.8,
+  "hourly_booked_h": 184.8,
+  "contracted_booked_share_of_contract": 0.6
+ },
+ "hourly_panel": {
+  "wk_0914": 316,
+  "wk_0921": 389
+ },
+ "time_of_day": {
+  "Contracted RDs <60% utilised": {
+   "before 3pm": 0.094,
+   "3-6pm": 0.366,
+   "6-9pm": 0.439,
+   "9pm+": 0.102
+  },
+  "Hourly RDs": {
+   "before 3pm": 0.097,
+   "3-6pm": 0.364,
+   "6-9pm": 0.407,
+   "9pm+": 0.132
+  },
+  "Other contracted RDs": {
+   "before 3pm": 0.133,
+   "3-6pm": 0.415,
+   "6-9pm": 0.394,
+   "9pm+": 0.058
+  }
+ },
+ "waterfall": {
+  "Clinician absence": {
+   "h": 60.5,
+   "sessions": 134.0,
+   "share": 0.061
+  },
+  "Delivered": {
+   "h": 591.8,
+   "sessions": 1187.0,
+   "share": 0.596
+  },
+  "Early cancel, never refilled": {
+   "h": 117.9,
+   "sessions": 249.0,
+   "share": 0.119
+  },
+  "Early cancel, refilled": {
+   "h": 105.4,
+   "sessions": 217.0,
+   "share": 0.106
+  },
+  "Late cancel (<24h)": {
+   "h": 89.8,
+   "sessions": 182.0,
+   "share": 0.09
+  },
+  "No-show": {
+   "h": 27.8,
+   "sessions": 54.0,
+   "share": 0.028
+  }
+ },
+ "refill": {
+  "early": 0.407,
+  "late": 0.075
+ },
+ "rd_status_mix": {
+  "Finalized": 0.599,
+  "EarlyCx": 0.276,
+  "LateCx": 0.094,
+  "No show": 0.03
+ },
+ "absence_share_of_cancels": 0.142,
+ "rd54": {
+  "families": 66,
+  "rehomed": 40
+ },
+ "p_attend_after_streak": [
+  {
+   "misses": 0,
+   "p": 0.708,
+   "n": 9801
+  },
+  {
+   "misses": 1,
+   "p": 0.606,
+   "n": 2414
+  },
+  {
+   "misses": 2,
+   "p": 0.393,
+   "n": 817
+  },
+  {
+   "misses": 3,
+   "p": 0.332,
+   "n": 422
+  },
+  {
+   "misses": 4,
+   "p": 0.254,
+   "n": 240
+  },
+  {
+   "misses": 5,
+   "p": 0.075,
+   "n": 536
+  }
+ ],
+ "first4_next4_corr": 0.54,
+ "tiers": {
+  "History 50-75%": {
+   "sessions": 248.333,
+   "att": 0.558,
+   "booked_h": 124.167,
+   "undeliv_h": 54.833,
+   "share_sessions": 0.159,
+   "share_undeliv": 0.177
+  },
+  "History <50% attendance": {
+   "sessions": 102.0,
+   "att": 0.369,
+   "booked_h": 51.083,
+   "undeliv_h": 32.219,
+   "share_sessions": 0.065,
+   "share_undeliv": 0.104
+  },
+  "History >=75%": {
+   "sessions": 537.667,
+   "att": 0.771,
+   "booked_h": 269.167,
+   "undeliv_h": 61.743,
+   "share_sessions": 0.345,
+   "share_undeliv": 0.199
+  },
+  "New (<4 prior sessions)": {
+   "sessions": 414.0,
+   "att": 0.73,
+   "booked_h": 244.25,
+   "undeliv_h": 65.881,
+   "share_sessions": 0.266,
+   "share_undeliv": 0.213
+  },
+  "On a 2+ miss streak": {
+   "sessions": 255.333,
+   "att": 0.261,
+   "booked_h": 128.833,
+   "undeliv_h": 95.195,
+   "share_sessions": 0.164,
+   "share_undeliv": 0.307
+  }
+ },
+ "low_attenders": {
+  "share_families_le50": 0.311,
+  "share_missed_from_le50": 0.654
+ },
+ "midday_attendance": {
+  "summer": 0.642,
+  "school": 0.433
+ },
+ "parent": {
+  "share_no_parent_session": 0.545,
+  "kid_att_with_parent": 0.654,
+  "kid_att_without_parent": 0.588,
+  "share_parent_in_peak": 0.671
+ },
+ "rd_lift": {
+  "min": -0.132,
+  "max": 0.195,
+  "sd": 0.075,
+  "noise_sd": 0.03,
+  "rows": [
+   {
+    "pid": "RD32",
+    "lift": -0.132,
+    "util": 0.535,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD65",
+    "lift": -0.128,
+    "util": 0.763,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD9",
+    "lift": -0.113,
+    "util": null,
+    "eng": "Hourly"
+   },
+   {
+    "pid": "RD38",
+    "lift": -0.103,
+    "util": 0.409,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD72",
+    "lift": -0.097,
+    "util": 0.561,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD62",
+    "lift": -0.097,
+    "util": 0.532,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD50",
+    "lift": -0.092,
+    "util": 0.511,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD75",
+    "lift": -0.09,
+    "util": null,
+    "eng": "Hourly"
+   },
+   {
+    "pid": "RD33",
+    "lift": -0.089,
+    "util": null,
+    "eng": "Hourly"
+   },
+   {
+    "pid": "RD55",
+    "lift": -0.089,
+    "util": 0.989,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD42",
+    "lift": -0.08,
+    "util": 0.855,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD54",
+    "lift": -0.05,
+    "util": 0.236,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD71",
+    "lift": -0.041,
+    "util": 0.593,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD69",
+    "lift": -0.034,
+    "util": 0.56,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD36",
+    "lift": -0.034,
+    "util": 0.636,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD53",
+    "lift": -0.03,
+    "util": 0.646,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD11",
+    "lift": -0.015,
+    "util": null,
+    "eng": "Hourly"
+   },
+   {
+    "pid": "RD27",
+    "lift": -0.009,
+    "util": 0.737,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD1",
+    "lift": 0.004,
+    "util": 0.822,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD66",
+    "lift": 0.007,
+    "util": null,
+    "eng": "Hourly"
+   },
+   {
+    "pid": "RD58",
+    "lift": 0.016,
+    "util": 0.476,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD45",
+    "lift": 0.017,
+    "util": 0.979,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD28",
+    "lift": 0.019,
+    "util": 1.0,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD29",
+    "lift": 0.021,
+    "util": 0.609,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD70",
+    "lift": 0.025,
+    "util": 0.582,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD47",
+    "lift": 0.029,
+    "util": 1.235,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD34",
+    "lift": 0.034,
+    "util": 0.839,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD57",
+    "lift": 0.036,
+    "util": null,
+    "eng": "Hourly"
+   },
+   {
+    "pid": "RD61",
+    "lift": 0.041,
+    "util": 0.707,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD8",
+    "lift": 0.042,
+    "util": null,
+    "eng": "Hourly"
+   },
+   {
+    "pid": "RD63",
+    "lift": 0.045,
+    "util": null,
+    "eng": "Hourly"
+   },
+   {
+    "pid": "RD40",
+    "lift": 0.053,
+    "util": 0.692,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD48",
+    "lift": 0.053,
+    "util": 0.853,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD6",
+    "lift": 0.054,
+    "util": 0.502,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD76",
+    "lift": 0.056,
+    "util": 1.255,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD59",
+    "lift": 0.061,
+    "util": null,
+    "eng": "Hourly"
+   },
+   {
+    "pid": "RD41",
+    "lift": 0.062,
+    "util": 0.731,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD30",
+    "lift": 0.066,
+    "util": 0.625,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD7",
+    "lift": 0.092,
+    "util": 0.39,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD56",
+    "lift": 0.099,
+    "util": 0.919,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD31",
+    "lift": 0.122,
+    "util": 0.732,
+    "eng": "Contracted"
+   },
+   {
+    "pid": "RD74",
+    "lift": 0.195,
+    "util": 0.993,
+    "eng": "Contracted"
+   }
+  ]
+ },
+ "messaging": {
+  "rd_sent_aug": 17405,
+  "rd_session_h_aug": 2471.0,
+  "msg_h_aug_at_assumption": 435.0,
+  "per_family_min": 1.4,
+  "per_family_max": 19.4,
+  "corr_with_attendance": -0.03,
+  "md_recv_aug": 4405,
+  "md_sent_aug": 2995
+ },
+ "md_front_door": {
+  "new_families": 1490,
+  "completed": 0.768,
+  "first_try": 0.665
+ },
+ "md_initial_mix": {
+  "Finalized": 0.65,
+  "No show": 0.181,
+  "EarlyCx": 0.099,
+  "LateCx": 0.07
+ },
+ "md_paid_waste_h_wk": 33.0,
+ "md_initial_runrate": {
+  "scheduled_wk": 229.0,
+  "noshow_rate": 0.183,
+  "late_rate": 0.084
+ },
+ "md_hours_split": {
+  "contracted_deliv": 37.8,
+  "hourly_deliv": 137.6
+ },
+ "md_hourly_share": 0.784,
+ "handoff": {
+  "median_days": 6.2,
+  "within_4": 0.318,
+  "over_7": 0.417,
+  "hist": [
+   {
+    "d": 0,
+    "n": 19
+   },
+   {
+    "d": 1,
+    "n": 131
+   },
+   {
+    "d": 2,
+    "n": 129
+   },
+   {
+    "d": 3,
+    "n": 97
+   },
+   {
+    "d": 4,
+    "n": 75
+   },
+   {
+    "d": 5,
+    "n": 92
+   },
+   {
+    "d": 6,
+    "n": 120
+   },
+   {
+    "d": 7,
+    "n": 157
+   },
+   {
+    "d": 8,
+    "n": 76
+   },
+   {
+    "d": 9,
+    "n": 30
+   },
+   {
+    "d": 10,
+    "n": 37
+   },
+   {
+    "d": 11,
+    "n": 39
+   },
+   {
+    "d": 12,
+    "n": 45
+   },
+   {
+    "d": 13,
+    "n": 29
+   },
+   {
+    "d": 14,
+    "n": 46
+   },
+   {
+    "d": 15,
+    "n": 22
+   },
+   {
+    "d": 16,
+    "n": 11
+   },
+   {
+    "d": 17,
+    "n": 11
+   },
+   {
+    "d": 18,
+    "n": 9
+   },
+   {
+    "d": 19,
+    "n": 11
+   },
+   {
+    "d": 20,
+    "n": 4
+   },
+   {
+    "d": 21,
+    "n": 59
+   }
+  ]
+ },
+ "handoff_by_md": [
+  {
+   "pid": "MD13",
+   "n": 48,
+   "median": 7.5,
+   "within4": 0.125
+  },
+  {
+   "pid": "MD25",
+   "n": 37,
+   "median": 9.0,
+   "within4": 0.135
+  },
+  {
+   "pid": "MD12",
+   "n": 88,
+   "median": 7.0,
+   "within4": 0.17
+  },
+  {
+   "pid": "MD22",
+   "n": 185,
+   "median": 7.3,
+   "within4": 0.211
+  },
+  {
+   "pid": "MD18",
+   "n": 75,
+   "median": 6.9,
+   "within4": 0.213
+  },
+  {
+   "pid": "MD52",
+   "n": 155,
+   "median": 6.0,
+   "within4": 0.342
+  },
+  {
+   "pid": "MD16",
+   "n": 136,
+   "median": 6.0,
+   "within4": 0.346
+  },
+  {
+   "pid": "MD26",
+   "n": 205,
+   "median": 5.9,
+   "within4": 0.351
+  },
+  {
+   "pid": "MD21",
+   "n": 92,
+   "median": 6.0,
+   "within4": 0.38
+  },
+  {
+   "pid": "MD20",
+   "n": 26,
+   "median": 4.7,
+   "within4": 0.423
+  },
+  {
+   "pid": "MD15",
+   "n": 79,
+   "median": 4.3,
+   "within4": 0.43
+  },
+  {
+   "pid": "MD17",
+   "n": 60,
+   "median": 4.8,
+   "within4": 0.483
+  },
+  {
+   "pid": "MD23",
+   "n": 51,
+   "median": 3.0,
+   "within4": 0.569
+  }
+ ],
+ "md_followup_median_gap": 28.0,
+ "critical_ratio": 0.167,
+ "cpd_runrate": {
+  "CPD": 0.6581,
+  "FILL": 0.8297,
+  "SHOW": 0.8509,
+  "RATE": 0.9321,
+  "care_value": 58661.1854,
+  "missed_value": 10276.25,
+  "idle_value": 14151.6042,
+  "base_value": 83089.0396,
+  "spend": 89138.3779,
+  "care_h": 981.4588,
+  "paid_h": 1430.3942
+ },
+ "cpd_by_type": {
+  "RD": {
+   "CPD": 0.6479,
+   "FILL": 0.7702,
+   "SHOW": 0.8667,
+   "RATE": 0.9706,
+   "care_value": 35468.3187,
+   "missed_value": 5456.25,
+   "idle_value": 12210.3875,
+   "base_value": 53134.9563,
+   "spend": 54743.2013,
+   "care_h": 788.1849,
+   "paid_h": 1180.7768
+  },
+  "MD": {
+   "CPD": 0.6743,
+   "FILL": 0.9352,
+   "SHOW": 0.8279,
+   "RATE": 0.8709,
+   "care_value": 23192.8667,
+   "missed_value": 4820.0,
+   "idle_value": 1941.2167,
+   "base_value": 29954.0833,
+   "spend": 34395.1767,
+   "care_h": 193.2739,
+   "paid_h": 249.6174
+  }
+ },
+ "cpd_weekly": [
+  {
+   "wk": "2026-07-06",
+   "CPD": 0.7496,
+   "FILL": 0.9651,
+   "SHOW": 0.8596,
+   "RATE": 0.9036,
+   "spend": 52842.0,
+   "care_h": 608.0
+  },
+  {
+   "wk": "2026-07-13",
+   "CPD": 0.7155,
+   "FILL": 0.9173,
+   "SHOW": 0.847,
+   "RATE": 0.9209,
+   "spend": 49007.0,
+   "care_h": 569.3
+  },
+  {
+   "wk": "2026-07-20",
+   "CPD": 0.7218,
+   "FILL": 0.8949,
+   "SHOW": 0.8701,
+   "RATE": 0.9269,
+   "spend": 52592.0,
+   "care_h": 627.5
+  },
+  {
+   "wk": "2026-07-27",
+   "CPD": 0.693,
+   "FILL": 0.8668,
+   "SHOW": 0.8601,
+   "RATE": 0.9296,
+   "spend": 64008.0,
+   "care_h": 731.2
+  },
+  {
+   "wk": "2026-08-03",
+   "CPD": 0.7028,
+   "FILL": 0.8771,
+   "SHOW": 0.8611,
+   "RATE": 0.9305,
+   "spend": 68904.0,
+   "care_h": 792.4
+  },
+  {
+   "wk": "2026-08-10",
+   "CPD": 0.6497,
+   "FILL": 0.8128,
+   "SHOW": 0.8534,
+   "RATE": 0.9366,
+   "spend": 77480.0,
+   "care_h": 834.3
+  },
+  {
+   "wk": "2026-08-17",
+   "CPD": 0.6646,
+   "FILL": 0.834,
+   "SHOW": 0.8487,
+   "RATE": 0.9389,
+   "spend": 79366.0,
+   "care_h": 901.7
+  },
+  {
+   "wk": "2026-08-24",
+   "CPD": 0.6272,
+   "FILL": 0.7907,
+   "SHOW": 0.8479,
+   "RATE": 0.9355,
+   "spend": 81186.0,
+   "care_h": 858.9
+  },
+  {
+   "wk": "2026-08-31",
+   "CPD": 0.6728,
+   "FILL": 0.8581,
+   "SHOW": 0.8438,
+   "RATE": 0.9292,
+   "spend": 86444.0,
+   "care_h": 964.7
+  },
+  {
+   "wk": "2026-09-07",
+   "CPD": 0.6356,
+   "FILL": 0.8019,
+   "SHOW": 0.8483,
+   "RATE": 0.9344,
+   "spend": 87407.0,
+   "care_h": 933.5
+  },
+  {
+   "wk": "2026-09-14",
+   "CPD": 0.6566,
+   "FILL": 0.8181,
+   "SHOW": 0.8597,
+   "RATE": 0.9335,
+   "spend": 94551.0,
+   "care_h": 1042.0
+  }
+ ],
+ "csr": {
+  "families": 1641,
+  "csr8": 0.362,
+  "csr14": 0.473,
+  "ever_started": 0.59,
+  "median_days_to_care": 7.0,
+  "md_first_try": 0.667,
+  "handoff_le4": 0.323,
+  "rd_first_show": 0.659
+ },
+ "csr_weekly": [
+  {
+   "wk": "2026-07-06",
+   "csr8": 0.206,
+   "n": 209
+  },
+  {
+   "wk": "2026-07-13",
+   "csr8": 0.252,
+   "n": 119
+  },
+  {
+   "wk": "2026-07-20",
+   "csr8": 0.354,
+   "n": 127
+  },
+  {
+   "wk": "2026-07-27",
+   "csr8": 0.371,
+   "n": 178
+  },
+  {
+   "wk": "2026-08-03",
+   "csr8": 0.497,
+   "n": 149
+  },
+  {
+   "wk": "2026-08-10",
+   "csr8": 0.434,
+   "n": 145
+  },
+  {
+   "wk": "2026-08-17",
+   "csr8": 0.419,
+   "n": 172
+  },
+  {
+   "wk": "2026-08-24",
+   "csr8": 0.372,
+   "n": 180
+  },
+  {
+   "wk": "2026-08-31",
+   "csr8": 0.374,
+   "n": 195
+  },
+  {
+   "wk": "2026-09-07",
+   "csr8": 0.365,
+   "n": 167
+  }
+ ],
+ "funnel": {
+  "booked_md": 1099,
+  "completed_md": 857,
+  "rd_booked": 813,
+  "rd_started": 693
+ },
+ "handoff_vs_start": [
+  {
+   "band": "0-2",
+   "n": 150,
+   "first_show": 0.76,
+   "started": 0.953
+  },
+  {
+   "band": "3-4",
+   "n": 108,
+   "first_show": 0.676,
+   "started": 0.88
+  },
+  {
+   "band": "5-7",
+   "n": 217,
+   "first_show": 0.677,
+   "started": 0.885
+  },
+  {
+   "band": "8-10",
+   "n": 119,
+   "first_show": 0.689,
+   "started": 0.924
+  },
+  {
+   "band": "11-14",
+   "n": 95,
+   "first_show": 0.495,
+   "started": 0.737
+  },
+  {
+   "band": "15+",
+   "n": 123,
+   "first_show": 0.48,
+   "started": 0.667
+  }
+ ],
+ "start_rate_per_day": -0.013,
+ "new_md_families_per_wk": 171.8,
+ "srl": {
+  "p75": 0.051,
+  "p25": -0.073,
+  "underused_high_srl": [
+   "RD30",
+   "RD40",
+   "RD6",
+   "RD7"
+  ]
+ },
+ "bridge": {
+  "levers": {
+   "ghost_share": 1.0,
+   "routing_share": 0.4,
+   "md_ns_target": 0.1,
+   "refill_target": 0.65,
+   "buddy_cover": 0.5
+  },
+  "steps": [
+   {
+    "step": "Today",
+    "cpd": 0.6581
+   },
+   {
+    "step": "Roster clean-up (ghost contracts)",
+    "cpd": 0.6923
+   },
+   {
+    "step": "Contracted-first routing",
+    "cpd": 0.7254
+   },
+   {
+    "step": "Newsvendor contracts for steady hourly clinicians",
+    "cpd": 0.7445
+   },
+   {
+    "step": "First-MD-visit no-show programme",
+    "cpd": 0.7548
+   },
+   {
+    "step": "Instant refill of cancelled slots",
+    "cpd": 0.7828
+   },
+   {
+    "step": "Buddy-RD absence cover",
+    "cpd": 0.8003
+   }
+  ],
+  "spend_saved_wk": 11424.0,
+  "care_h_added_wk": 78.6,
+  "ghost_usd": 4410.0,
+  "routing_moved_h": 71.5,
+  "routing_usd": 3860.0,
+  "conversions_usd": 2081.0,
+  "conversions": [
+   "MD17",
+   "MD21",
+   "MD22",
+   "MD26",
+   "MD52"
+  ],
+  "md_noshow_usd": 1073.0,
+  "refill_h": 48.3,
+  "buddy_h": 30.2
+ },
+ "freed_prime_h": 95.2,
+ "qs_model": {
+  "p_first_try": 0.667,
+  "p_rd_booked": 0.936,
+  "p_fast": 0.326,
+  "qs_given_fast": 0.841,
+  "qs_given_slow": 0.41,
+  "qs_given_not_first": 0.055,
+  "baseline_model": 0.362,
+  "target_inputs": {
+   "p_first_try": 0.75,
+   "p_rd_booked": 0.97,
+   "p_fast": 0.8
+  },
+  "target": 0.563
+ },
+ "families_gained": {
+  "start_fast": 0.922,
+  "start_slow": 0.819,
+  "rd_booked_per_wk": 127.1,
+  "extra_starts_per_wk_from_speed": 6.2
+ }
+}

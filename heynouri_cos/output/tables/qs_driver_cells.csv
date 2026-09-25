@@ -1,0 +1,9 @@
+md_first,fast,show1,mean,size
+False,False,False,0.004454342984409799,449
+False,False,True,0.2222222222222222,54
+False,True,False,0.14285714285714285,21
+False,True,True,0.5909090909090909,22
+True,False,False,0.033846153846153845,325
+True,False,True,0.6238532110091743,436
+True,True,False,0.2535211267605634,71
+True,True,True,1.0,263
