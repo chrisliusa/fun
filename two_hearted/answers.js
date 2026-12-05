@@ -25,6 +25,7 @@ window.TAPS = [
     prompt: "A restaurant in New York City",
     pookie: [
       // "Restaurant we went to|nickname we call it",
+      "Fish Cheeks",
     ],
     heady: "Golden Diner",
     bud: ["Katz's Delicatessen|katz|katzs|katz's deli", "Joe's Pizza|joes", "Shake Shack", "Carbone", "Peter Luger|peter luger steak house|lugers", "Balthazar"],
