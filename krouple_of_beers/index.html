@@ -60,6 +60,8 @@ header h1 span{color:var(--pink)}
 .lights circle{filter:drop-shadow(0 0 4px rgba(255,220,170,.9))}
 .glass svg{transform-origin:50% 100%}
 .me{position:absolute;top:26px}
+.glass.pop{transform-origin:50% 100%;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{scale:.4}100%{scale:1}}
 .me svg{display:block}
 .bubble{position:absolute;top:6px;width:138px;padding:7px 11px;border-radius:14px;background:#fff;color:#1b1b1b;font:700 14px/1.25 Figtree,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);transform:scale(0);transform-origin:8px 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1);z-index:2}
 .bubble::after{content:"";position:absolute;left:6px;bottom:-9px;border:10px solid transparent;border-top-color:#fff;border-bottom:0;transform:skewX(25deg)}
@@ -370,7 +372,15 @@ function band(a, b) {                       // the glass's inside between height
   const xl = y => 3 + (y - 6) * 2.8 / 45, xr = y => 27 - (y - 6) * 2.8 / 45;
   return `${xl(a)},${a} ${xr(a)},${a} ${xr(b)},${b} ${xl(b)},${b}`;
 }
+function mugSVG(f = 1) {
+  const L = Math.max(10, LVL(f));
+  return `<svg width="30" height="56" viewBox="0 0 30 56"><path d="M22 18h3.5q3.5 0 3.5 3.5v15q0 3.5-3.5 3.5H22" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="3"/>
+  <path d="M1.5 8h21v42q0 4-4 4h-13q-4 0-4-4z" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.85)" stroke-width="1.6"/>
+  ${f > 0 ? `<rect x="3.4" y="${Math.min(52, L + 4)}" width="17.2" height="${Math.max(0, 52 - L - 4)}" rx="2" fill="${TIERS.pookie.liq}"/><rect x="3.4" y="${L}" width="17.2" height="${Math.min(5, 52 - L)}" rx="2" fill="#fffaf0"/>` : ''}
+  ${[6, 12, 18].map(x => `<rect x="${x - 1}" y="14" width="2.4" height="32" rx="1.2" fill="rgba(255,255,255,.22)"/>`).join('')}</svg>`;
+}
 function glassSVG(t, f = 1) {
+  if (t === 'pookie') return mugSVG(f);
   const L = LVL(f);
   return `<svg width="30" height="56" viewBox="0 0 30 56"><path d="M2 2h26l-3 50q0 3-3 3H8q-3 0-3-3z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
   ${f > 0 ? `<polygon points="${band(Math.min(53, L + 4), 53)}" fill="${TIERS[t].liq}"/><polygon points="${band(L, Math.min(53, L + 5))}" fill="#fffaf0"/>` : ''}
@@ -423,16 +433,21 @@ function buildBar() {
   track.style.width = SLOTS * S + 'px';
 }
 function meSVG() {
-  // silhouette of a guy at the bar: fluffy k-pop hair, curtain bangs parted in the middle, a little flick at the sides
+  // silhouette of a guy at the bar: short dark hair swept to one side, a loose piece over the forehead,
+  // in a navy band-collar shirt with a white vine print
   return `<svg width="144" height="134" viewBox="0 0 120 112" aria-hidden="true">
-    <path d="M10 112C12 86 30 71 50 67H70C90 71 108 86 110 112Z" fill="#170d14" stroke="#ff8fb0" stroke-opacity=".55" stroke-width="1.4"/>
-    <path d="M52 66q8 6 16 0" stroke="#2c1a25" stroke-width="1.4" fill="none"/>
-    <path d="M53.5 54h13v14h-13z" fill="#1f121a"/>
+    <defs><pattern id="vine" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M1 11q3-5 6-3t4-6" stroke="#dfe6f2" stroke-opacity=".55" stroke-width=".9" fill="none"/>
+      <path d="M7 8q2-3 4-2q-1 3-4 2Z M2 4q2-2 4-1q-1 2-4 1Z" fill="#dfe6f2" fill-opacity=".5"/></pattern></defs>
+    <path d="M10 112C12 86 30 71 50 67H70C90 71 108 86 110 112Z" fill="#162a52" stroke="#ff8fb0" stroke-opacity=".5" stroke-width="1.4"/>
+    <path d="M10 112C12 86 30 71 50 67H70C90 71 108 86 110 112Z" fill="url(#vine)"/>
+    <path d="M53.5 54h13v14h-13z" fill="#26151f"/>
+    <path d="M51 66.5h18l-9 14Z" fill="#26151f"/>
+    <path d="M50 66q10-4 20 0l-1 3q-9-3.5-18 0Z" fill="#162a52" stroke="#dfe6f2" stroke-opacity=".4" stroke-width=".7"/>
+    <ellipse cx="45.6" cy="44" rx="2.6" ry="4.4" fill="#26151f"/><ellipse cx="74.4" cy="44" rx="2.6" ry="4.4" fill="#26151f"/>
     <ellipse cx="60" cy="42" rx="14" ry="17" fill="#26151f" stroke="#ff8fb0" stroke-opacity=".45" stroke-width="1.1"/>
-    <path d="M38 50C33 40 33 26 40 18C42 12 47 8 52 8C54 4 60 3 64 5C69 3 76 6 79 11C85 15 88 24 86 34C86 42 84 48 82 52C80 46 78 41 75 37C73 33 70 31 67 31C64 30 62 27 60 24C58 27 56 30 53 31C50 31 47 33 45 37C42 41 40 46 38 50Z" fill="#07040a" stroke="#ff8fb0" stroke-opacity=".6" stroke-width="1.2"/>
-    <path d="M60 24C55 27 50 32 48 41C51 35 55 31 59 29Z M60 24C65 27 70 32 72 41C69 35 65 31 61 29Z" fill="#07040a"/>
-    <path d="M38 50q-3 1-4 4q3-1 5-2Z M82 52q3 1 4 4q-3-1-5-2Z" fill="#07040a"/>
-    <path d="M44 16q5-6 12-7M62 7q8-1 14 5M41 26q2-7 7-10M77 15q6 5 6 13M52 14q4-3 9-3" stroke="#3d2536" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M45.3 41C43.6 31 44.4 22 50 17C55 12.5 66 11.5 72.5 14.5C78.5 17.5 80.2 24.5 79.2 32C78.8 35.5 77.8 38.5 76.2 41C75.4 35.5 73.4 31.5 69.5 29.6C63.5 27.4 56.5 28.2 52.5 31C50.4 32.8 49.3 35.8 48.8 40.2C47.8 38.2 46.8 38.6 45.3 41Z" fill="#07040a" stroke="#ff8fb0" stroke-opacity=".55" stroke-width="1.1"/>
+    <path d="M52 19q10-5 21-.5M49.5 25q11-6 24-1.5M56 15q7-2 12 0" stroke="#3a2a35" stroke-width="1.2" fill="none" stroke-linecap="round"/>
   </svg>`;
 }
 function lights(from) {                         // a sagging string of bulbs across Pookie's corner
@@ -463,11 +478,11 @@ function slide(t, done) {
   cancelAnimationFrame(anim);
   const step = now => {
     const p = dur ? Math.min(1, (now - start) / dur) : 1, e = (1 - Math.cos(Math.PI * p)) / 2, x = x0 + (x1 - x0) * e;
-    placeGlass(x, t, 0); camTo(x);
+    placeGlass(x, 'bud', 0); camTo(x);   // an empty pint looks the same for every tier
     $('glass').firstChild && ($('glass').firstChild.style.transform = `rotate(${(1 - p) * 4 * Math.sin(p * 30)}deg)`);
     if (p < 1) anim = requestAnimationFrame(step); else { Snd.thunk(); pour(t, x1, done); }
   };
-  placeGlass(x0, t, 0);
+  placeGlass(x0, 'bud', 0);
   anim = requestAnimationFrame(step);
 }
 function pour(t, x, done) {
@@ -479,7 +494,7 @@ function pour(t, x, done) {
   if (t === 'heady') can.classList.add('tip');
   const dur = 1300, t0 = performance.now() + (t === 'heady' ? 350 : 150);
   st.style.background = TIERS[t].liq; st.style.left = x - 2 + 'px'; st.style.top = top + 'px';
-  if (t === 'heady') Snd.can(); else if (t === 'pookie') { Snd.pookie(); hearts(); } else Snd.handle();
+  if (t === 'heady') Snd.can(); else if (t === 'pookie') { Snd.pookie(); hearts(); const g = $('glass'); g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop'); } else Snd.handle();
   setTimeout(() => t !== 'pookie' && Snd.pour(dur / 1000), t0 - performance.now());
   const step = now => {
     const p = Math.max(0, Math.min(1, (now - t0) / dur));
@@ -543,7 +558,7 @@ function beginRound() {
   $('roundLabel').textContent = roundName();
   $('prompt').textContent = p.prompt;
   $('guess').value = ''; $('guess').disabled = false; $('pour').disabled = false; $('nope').innerHTML = '';
-  placeGlass(X(0), 'bud', 0); $('neon').classList.remove('lit'); $('bubble').classList.remove('on');
+  placeGlass(X(0), 'bud', 0); $('neon').classList.remove('lit'); $('bubble').classList.remove('on'); $('glass').classList.remove('pop');
   track.style.transition = reduce ? '' : 'transform .7s ease'; camTo(0); setTimeout(() => track.style.transition = '', 750);
   left = SECS; tick(); clearInterval(timerId);
   const t0 = performance.now();

@@ -16,7 +16,8 @@ the further down the bar your pint slides and the more ABV it adds to your tab.
 The bar opens on a back bar of bottles with no tiers in view. Each level sits at the end of its own long run of
 plain taps (wider than any screen), so you only ever see the level your pint lands on. The deeper the level,
 the longer the slide. The taps run out at the Heady Topper can; past it the bar keeps going to Pookie's
-corner, where the pint lands in front of a guy sitting at the bar who asks "Would you like a beer in a mug?"
+corner, where the pint lands in front of a guy sitting at the bar, turns into a beer mug, and he asks
+"Would you like a beer in a mug?"
 
 Sound effects are synthesized in the browser (no audio files): the slide, the tap, the pour, the can
 cracking open, a ting that gets longer for deeper levels, a ka-ching when you close the tab. The speaker
