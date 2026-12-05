@@ -12,9 +12,11 @@ the further down the bar your pint slides and the more ABV it adds to your tab.
 | One in a Krillion | Heady Topper | +2.0% | the can at the end |
 | Ours | Pookie Beer | +3.0% | off the end of the bar |
 
+The bar opens on a back bar of bottles with no tiers in view; the ranked taps start off-screen to the right.
+
 Seven Heady Toppers = 14.0%, the top of the glass. Only Pookie answers can push past it.
 
-- 7 rounds per game, 25 seconds each, picked from the 9 prompts in `answers.js`.
+- 7 rounds per game, 25 seconds each (round 7 is "Last call"; the results screen is "Closing the tab"), picked from the 9 prompts in `answers.js`.
   "Open a tab" gives the same 7 for everyone that day; "Random flight" shuffles.
 - Wrong answers can be retried until time runs out. Small typos are forgiven.
 
