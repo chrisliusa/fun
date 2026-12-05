@@ -1,5 +1,6 @@
-# Two Hearted
+# Krouple of Beers
 
+Krillion, a couple of beers, and a couple. The name is all three.
 A rarity-guessing bar game for two. Name an answer to each prompt; the rarer it is,
 the further down the bar your pint slides and the more ABV it adds to your tab.
 

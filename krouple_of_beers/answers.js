@@ -1,5 +1,5 @@
 /*
-  TWO HEARTED — the tap list (answer bank)
+  KROUPLE OF BEERS — the tap list (answer bank)
 
   Every prompt has six tiers, rarest last:
     bud    Bud Light        the obvious answers

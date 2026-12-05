@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Two Hearted</title>
+<title>Krouple of Beers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +23,8 @@ header{display:flex;align-items:center;gap:16px;padding:10px max(16px,4vw);backg
 header h1{font-size:28px;color:var(--brass)}
 header h1 span{color:var(--pink)}
 .home{all:unset;cursor:pointer;border-radius:6px}
+.home span{white-space:nowrap}
+@media(max-width:400px){header{gap:10px}.pips{gap:4px}.abvtag{font-size:16px}}
 .home:hover{filter:brightness(1.12)}
 .home:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .pips{display:flex;gap:6px;margin-left:auto}
@@ -103,7 +105,7 @@ pre.share{background:#0f1412;border-radius:8px;padding:12px;white-space:pre-wrap
 </head>
 <body>
 <header>
-  <h1><button class="home" id="home" aria-label="Two Hearted, back to the start">Two <span>Hearted</span></button></h1>
+  <h1><button class="home" id="home" aria-label="Krouple of Beers, back to the start">Krouple <span>of Beers</span></button></h1>
   <div class="pips" id="pips" aria-label="Rounds"></div>
   <div class="abvtag" id="abvtag">0.0% ABV</div>
 </header>
@@ -496,7 +498,7 @@ function verdict(a) {
 function shareText() {
   const a = abvOf(state.picks);
   const d = state.daily ? new Date().toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'}) : 'Random flight';
-  return `Two Hearted · ${d}\n${a.toFixed(1)}% ABV · ${verdict(a)}\n${state.picks.map(p => TIERS[p.tier].emoji).join('')}`;
+  return `Krouple of Beers · ${d}\n${a.toFixed(1)}% ABV · ${verdict(a)}\n${state.picks.map(p => TIERS[p.tier].emoji).join('')}`;
 }
 function results() {
   state.phase = 'done'; show('done'); hud();
