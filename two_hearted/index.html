@@ -373,13 +373,7 @@ function pour(t, x, done) {
   };
   anim = requestAnimationFrame(step);
 }
-function park() {
-  const counts = {};
-  $('parked').innerHTML = state.picks.filter(p => p.tier !== 'miss').map(p => {
-    const k = counts[p.tier] = (counts[p.tier] || 0) + 1;
-    return `<div class="glass parked k${(k - 1) % 3}" style="transform:translateX(${landX(p.tier)}px)">${glassSVG(p.tier)}</div>`;
-  }).join('');
-}
+function park() { $('parked').innerHTML = ''; }   // one glass at a time: no pints left behind
 function hearts() {
   if (reduce) return;
   const x = X(22);
@@ -467,7 +461,7 @@ function finish(pick) {
   state.picks.push(p);
   const after = () => {
     if (state.phase === 'intro') return;   // went home mid-pour
-    busy = false; park(); placeGlass(X(0), null);
+    busy = false;   // the full pint stays where it landed until the next round
     if (p.tier === 'pookie') { $('neon').classList.add('lit'); hearts(); }
     if (p.tier !== 'miss') camTo(X(TIERS[p.tier].slot));
     reveal(p); hud();
@@ -477,6 +471,7 @@ function finish(pick) {
 function reveal(p) {
   state.phase = 'reveal';
   const T = TIERS[p.tier], tap = BYID[p.id];
+  if (p.tier !== 'miss') placeGlass(landX(p.tier), p.tier, 1); else placeGlass(X(0), null);
   show('reveal');
   $('rvLabel').textContent = `${roundName()} · ${tap.prompt}`;
   $('rvBeer').textContent = T.beer;
