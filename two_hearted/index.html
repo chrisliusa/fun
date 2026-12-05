@@ -45,7 +45,9 @@ header h1 span{color:var(--pink)}
 .glass{position:absolute;top:116px;width:30px;height:56px;margin-left:-15px;will-change:transform}
 .glass.parked{opacity:.92}
 .glass.parked.k1{margin-left:-6px}.glass.parked.k2{margin-left:-24px}
-.can{position:absolute;top:110px;margin-left:-17px}
+.can{position:absolute;top:110px;margin-left:-17px;transform-origin:50% 100%;transition:transform .35s ease}
+.can.tip{transform:translate(25px,-85px) rotate(-110deg)}
+.stream{position:absolute;width:4px;height:0;border-radius:2px;opacity:.95}
 .neon{position:absolute;top:14px;width:120px;margin-left:-60px;text-align:center;font:400 22px/1 Shrikhand,serif;color:#7a3a52;transition:color .4s,text-shadow .4s}
 .neon.lit{color:#ffd1df;text-shadow:0 0 6px var(--pink),0 0 18px var(--pink),0 0 34px var(--pink)}
 .heart{position:absolute;top:120px;font-size:18px;color:var(--pink);pointer-events:none;animation:rise 1.6s ease-out forwards}
@@ -241,10 +243,15 @@ function handleSVG(t, n) {
   <text x="-35" y="22" transform="rotate(-90)" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="10" textLength="56" lengthAdjust="spacingAndGlyphs" fill="${T.t}">${label}</text>
   <rect x="9" y="72" width="16" height="12" rx="2" fill="#c99a3c"/></svg>`;
 }
-function glassSVG(t) {
-  const L = TIERS[t].liq;
+const LVL = f => 53 - 46 * f;               // liquid line inside the glass, y in its 56px box
+function band(a, b) {                       // the glass's inside between heights a and b
+  const xl = y => 3 + (y - 6) * 2.8 / 45, xr = y => 27 - (y - 6) * 2.8 / 45;
+  return `${xl(a)},${a} ${xr(a)},${a} ${xr(b)},${b} ${xl(b)},${b}`;
+}
+function glassSVG(t, f = 1) {
+  const L = LVL(f);
   return `<svg width="30" height="56" viewBox="0 0 30 56"><path d="M2 2h26l-3 50q0 3-3 3H8q-3 0-3-3z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
-  <path d="M3.4 14h23.2l-2.4 37q0 2-2 2H7.8q-2 0-2-2z" fill="${L}"/><path d="M3 6h24l-.4 9H3.4z" fill="#fffaf0"/>
+  ${f > 0 ? `<polygon points="${band(Math.min(53, L + 4), 53)}" fill="${TIERS[t].liq}"/><polygon points="${band(L, Math.min(53, L + 5))}" fill="#fffaf0"/>` : ''}
   <path d="M6 18h2.5l-1 30H6.5z" fill="rgba(255,255,255,.45)"/></svg>`;
 }
 function canSVG() {
@@ -278,9 +285,9 @@ function buildBar() {
            : `<div class="plq" style="left:${x}px;opacity:.55">${i}</div>`;
   }
   const cx = X(21), px = X(22);
-  h += `<div class="can" style="left:${cx}px">${canSVG()}</div><div class="plq big" style="left:${cx}px;background:#c9ced3">Can</div>`;
+  h += `<div class="can" id="can" style="left:${cx}px">${canSVG()}</div><div class="plq big" style="left:${cx}px;background:#c9ced3">Can</div>`;
   h += `<div class="neon" id="neon" style="left:${px}px">pookie<br>&#9829;</div><div class="plq big" style="left:${px}px;background:var(--pink);color:#fff">Pookie</div>`;
-  h += `<div class="plq" style="left:${S / 2}px">Pour</div><div class="glass" id="glass"></div><div id="parked"></div>`;
+  h += `<div class="plq" style="left:${S / 2}px">Pour</div><div class="stream" id="stream"></div><div class="glass" id="glass"></div><div id="parked"></div>`;
   track.innerHTML = h;
   track.style.width = SLOTS * S + 'px';
 }
@@ -290,30 +297,47 @@ function camTo(x) {
   cam = Math.min(maxc, Math.max(0, x - W * 0.55));
   track.style.transform = `translateX(${-cam}px)`;
 }
-function placeGlass(x, t) { const g = $('glass'); g.style.opacity = ''; g.innerHTML = t ? glassSVG(t) : ''; g.style.transform = `translateX(${x}px)`; }
+function placeGlass(x, t, f = 1) { const g = $('glass'); g.innerHTML = t ? glassSVG(t, f) : ''; g.style.transform = `translateX(${x}px)`; }
+const landX = t => X(TIERS[t].slot) - (t === 'heady' ? 30 : 0);   // Heady lands beside its can
 let anim = 0;
 function slide(t, done) {
-  const x0 = X(0), x1 = X(TIERS[t].slot);
+  const x0 = X(0), x1 = landX(t);
   const dur = reduce ? 0 : 900 + 55 * (x1 - x0) / S;
   track.style.transition = '';
   const start = performance.now();
   cancelAnimationFrame(anim);
   const step = now => {
     const p = dur ? Math.min(1, (now - start) / dur) : 1, e = 1 - Math.pow(1 - p, 3), x = x0 + (x1 - x0) * e;
-    placeGlass(x, t); camTo(x);
+    placeGlass(x, t, 0); camTo(x);
     $('glass').firstChild && ($('glass').firstChild.style.transform = `rotate(${(1 - p) * 4 * Math.sin(p * 30)}deg)`);
-    if (p < 1) anim = requestAnimationFrame(step); else done && done();
+    if (p < 1) anim = requestAnimationFrame(step); else pour(t, x1, done);
   };
-  placeGlass(x0, t);
-  const h = $('h' + TIERS[t].slot);
-  if (h) { h.classList.add('pull'); setTimeout(() => h.classList.remove('pull'), 650); }
+  placeGlass(x0, t, 0);
+  anim = requestAnimationFrame(step);
+}
+function pour(t, x, done) {
+  if (reduce) { placeGlass(x, t, 1); return done && done(); }
+  const h = $('h' + TIERS[t].slot), can = $('can'), st = $('stream');
+  // where the draft comes from: the faucet, the tipped can, or (for pookie) the neon heart
+  const top = t === 'heady' ? 110 : t === 'pookie' ? 58 : 144;
+  if (h) h.classList.add('pull');
+  if (t === 'heady') can.classList.add('tip');
+  const dur = 1300, t0 = performance.now() + (t === 'heady' ? 350 : 150);
+  st.style.background = TIERS[t].liq; st.style.left = x - 2 + 'px'; st.style.top = top + 'px';
+  const step = now => {
+    const p = Math.max(0, Math.min(1, (now - t0) / dur));
+    placeGlass(x, t, p);
+    st.style.height = (now < t0 || p >= 1) ? '0px' : Math.max(0, 116 + LVL(p) - top) + 'px';
+    if (p < 1) anim = requestAnimationFrame(step);
+    else { if (h) h.classList.remove('pull'); can.classList.remove('tip'); setTimeout(() => done && done(), 250); }
+  };
   anim = requestAnimationFrame(step);
 }
 function park() {
   const counts = {};
   $('parked').innerHTML = state.picks.filter(p => p.tier !== 'miss').map(p => {
     const k = counts[p.tier] = (counts[p.tier] || 0) + 1;
-    return `<div class="glass parked k${(k - 1) % 3}" style="transform:translateX(${X(TIERS[p.tier].slot)}px)">${glassSVG(p.tier)}</div>`;
+    return `<div class="glass parked k${(k - 1) % 3}" style="transform:translateX(${landX(p.tier)}px)">${glassSVG(p.tier)}</div>`;
   }).join('');
 }
 function hearts() {
@@ -368,7 +392,7 @@ function beginRound() {
   $('roundLabel').textContent = roundName();
   $('prompt').textContent = p.prompt;
   $('guess').value = ''; $('guess').disabled = false; $('pour').disabled = false; $('nope').innerHTML = '';
-  placeGlass(X(0), 'bud'); $('glass').style.opacity = .35;
+  placeGlass(X(0), 'bud', 0);
   track.style.transition = reduce ? '' : 'transform .7s ease'; camTo(0); setTimeout(() => track.style.transition = '', 750);
   left = SECS; tick(); clearInterval(timerId);
   const t0 = performance.now();
@@ -483,7 +507,7 @@ function boot(saved) {
   }
   show('intro'); hud();
   // at rest: a full pint waits at the pour spot; the ranked taps are all off to the right
-  placeGlass(X(0), 'two'); camTo(0);
+  placeGlass(X(0), 'two', 0); camTo(0);
 }
 window.claude?.hot?.snapshot?.(() => state);
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
