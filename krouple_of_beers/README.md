@@ -25,7 +25,9 @@ button in the header mutes them, and the choice is remembered.
 
 Seven Heady Toppers = 14.0%, the top of the glass. Only Pookie answers can push past it.
 
-- 7 rounds per game, 25 seconds each (round 7 is "Last call"; the results screen is "Closing the tab"), picked from the 9 prompts in `answers.js`.
+- 7 rounds per game, 25 seconds each (round 7 is "Last call"; the results screen is "Closing the tab"), picked from the 9 prompts in `answers.js`:
+  NYC restaurants and bars, places in the USA, TV since 2016, Francophone countries, coed rec sports,
+  Emma Stone movies, soccer teams, French slang, and universities in the USA, France and the UK.
   "Open a tab" gives the same 7 for everyone that day; "Random flight" shuffles.
 - Wrong answers can be retried until time runs out. Small typos are forgiven.
 
