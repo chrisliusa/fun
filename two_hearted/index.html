@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Hearted</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm, slightly silly game for two, a neighborhood bar at night
+   IDEA the bar itself: a long counter of draft handles, a pint slid down it, a tab that runs all night
+   PICTURE the bar scene, scrolling right; the pint lands at the handle of its tier, Heady Topper can at the end
+   COLOUR bottle-green tile wall, walnut bar, brass; beer amber for score, pookie pink as the one sharp accent
+   TYPE Shrikhand for the sign-painted names, Figtree for everything you read
+   LAYOUT top: slim header; then the full-width bar; then chalkboard prompt + input beside a tall pint (ABV) on laptop; phone stacks with a slim pint */
+:root{color-scheme:dark;--bg:#0e2a21;--wall:#14392d;--tile:#1a4537;--ink:#f6eedc;--mute:#bcc9bd;--wood:#5a3420;--wood2:#7a4a2c;--top:#a8693d;--brass:#d6a447;--brass2:#8c6420;--slate:#1d2321;--pink:#ff5c8a;--bud:#1d4fa3;--lion:#0f6b45;--two:#12707a;--lunch:#f3efe4;--heady:#c9ced3;--miss:#6d6d6d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+h1,h2,.sign{font-family:Shrikhand,Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+header{display:flex;align-items:center;gap:16px;padding:10px max(16px,4vw);background:#0a1f18;border-bottom:3px solid var(--brass2)}
+header h1{font-size:28px;color:var(--brass)}
+header h1 span{color:var(--pink)}
+.pips{display:flex;gap:6px;margin-left:auto}
+.pip{width:14px;height:20px;border:2px solid #6f7f74;border-top:0;border-radius:0 0 4px 4px;background:transparent}
+.pip.on{border-color:var(--brass)}
+.abvtag{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--brass);font-size:18px}
+#scene{position:relative;height:236px;overflow:hidden;background:var(--wall);border-bottom:4px solid #2a170d}
+#track{position:absolute;top:0;left:0;height:100%;will-change:transform}
+.tiles{position:absolute;inset:0 0 78px 0;background:linear-gradient(90deg,rgba(0,0,0,.25) 1px,transparent 1px) 0 0/32px 16px,linear-gradient(rgba(0,0,0,.25) 1px,transparent 1px) 0 0/32px 16px,linear-gradient(180deg,#184033,#123227)}
+.lamp{position:absolute;top:0;width:2px;height:22px;background:#0b0b0b}
+.lamp::after{content:"";position:absolute;top:22px;left:-15px;width:32px;height:14px;border-radius:16px 16px 3px 3px;background:linear-gradient(#2c5a3f,#1b3b2a);box-shadow:0 18px 40px 16px rgba(255,214,140,.16)}
+.rail{position:absolute;top:118px;height:10px;left:0;right:0;background:linear-gradient(#f3d488,var(--brass) 50%,var(--brass2));border-radius:5px}
+.handle{position:absolute;bottom:118px;transform-origin:50% 100%;transition:transform .35s ease}
+.handle.pull{transform:rotate(-24deg)}
+.handle svg{display:block}
+.spout{position:absolute;top:126px;width:8px;height:18px;margin-left:-4px;background:linear-gradient(90deg,var(--brass2),#f3d488,var(--brass2));border-radius:0 0 3px 3px}
+.bartop{position:absolute;left:0;right:0;top:158px;height:20px;background:linear-gradient(#c58a55,var(--top) 40%,#7d4a28);box-shadow:0 2px 0 #3a2012}
+.apron{position:absolute;left:0;right:0;top:178px;bottom:0;background:repeating-linear-gradient(90deg,var(--wood) 0 62px,#4d2c1a 62px 64px)}
+.plq{position:absolute;top:192px;height:24px;min-width:24px;padding:0 6px;transform:translateX(-50%);border-radius:4px;background:linear-gradient(#f0cd7d,#b58631);color:#2a1a0a;font:800 13px/24px Figtree,sans-serif;text-align:center;white-space:nowrap;box-shadow:0 2px 0 #2a170d}
+.plq.big{font-size:13px;padding:0 9px}
+.glass{position:absolute;top:116px;width:30px;height:56px;margin-left:-15px;will-change:transform}
+.glass.parked{opacity:.92}
+.glass.parked.k1{margin-left:-6px}.glass.parked.k2{margin-left:-24px}
+.can{position:absolute;top:110px;margin-left:-17px}
+.neon{position:absolute;top:14px;width:120px;margin-left:-60px;text-align:center;font:400 22px/1 Shrikhand,serif;color:#7a3a52;transition:color .4s,text-shadow .4s}
+.neon.lit{color:#ffd1df;text-shadow:0 0 6px var(--pink),0 0 18px var(--pink),0 0 34px var(--pink)}
+.heart{position:absolute;top:120px;font-size:18px;color:var(--pink);pointer-events:none;animation:rise 1.6s ease-out forwards}
+@keyframes rise{to{transform:translateY(-110px) scale(1.4);opacity:0}}
+main{max-width:1000px;margin:0 auto;padding:20px max(16px,4vw) 32px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;align-items:start}
+.board{background:var(--slate);border:10px solid var(--wood2);border-radius:10px;padding:20px 22px;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.label{color:var(--mute);font-size:14px;font-weight:600}
+.prompt{font-size:clamp(26px,4.4vw,40px);font-weight:800;line-height:1.1;text-wrap:balance;margin:6px 0 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 220px;font:600 18px Figtree,sans-serif;padding:12px 14px;border-radius:8px;border:2px solid #56625b;background:#0f1412;color:var(--ink);min-height:50px}
+input:focus{outline:3px solid var(--brass);outline-offset:1px;border-color:var(--brass)}
+.btn{min-height:50px;padding:0 22px;border-radius:8px;border:0;background:var(--brass);color:#24160a;font-weight:800;box-shadow:0 3px 0 var(--brass2)}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--brass2)}
+.btn:focus-visible,.link:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px #56625b}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:10px 4px;min-height:44px}
+.timer{height:10px;border-radius:5px;background:#0f1412;margin:16px 0 8px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f7f1df,var(--brass));transition:width .1s linear}
+.timer.low i{background:#e5603f}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.nope{margin-top:10px;min-height:24px;color:#f39a86;font-weight:600}
+.nope s{color:var(--mute);font-weight:400;margin-right:8px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;border-radius:999px;font-weight:800;font-size:15px;white-space:nowrap}
+.chip b{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.pourname{font-family:Shrikhand,serif;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:12px 0 6px}
+.answer{font-size:20px;font-weight:600;margin:0 0 4px}
+.note{color:var(--mute);font-size:15px;margin:12px 0 16px}
+.legend{display:grid;gap:6px;margin:14px 0 18px;padding:0;list-style:none}
+.legend li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.legend li span:last-child{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.sw{width:22px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.3)}
+.meter{position:sticky;top:12px;text-align:center}
+.meter svg{width:100%;max-width:150px;height:auto;display:block;margin:0 auto}
+.meter .big{font:800 clamp(26px,4vw,34px)/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;color:var(--brass);margin-top:6px}
+.meter .big.over{color:var(--pink)}
+.tab{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+.tab td{padding:8px 6px;border-bottom:1px solid #39443e;vertical-align:middle}
+.tab td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab .q{color:var(--mute);font-size:13px}
+.final{font-family:Shrikhand,serif;font-size:clamp(52px,10vw,84px);line-height:1;color:var(--brass)}
+.final.over{color:var(--pink)}
+pre.share{background:#0f1412;border-radius:8px;padding:12px;white-space:pre-wrap;font:15px/1.5 Figtree,sans-serif;margin:0 0 12px}
+[hidden]{display:none!important}
+@media(max-width:600px){main{grid-template-columns:minmax(0,1fr) 78px;gap:12px;padding-top:14px}.board{padding:16px 14px;border-width:7px}header h1{font-size:22px}.pip{width:10px;height:15px}.meter .big{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.handle,.timer i{transition:none}.heart{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Two <span>Hearted</span></h1>
+  <div class="pips" id="pips" aria-label="Rounds"></div>
+  <div class="abvtag" id="abvtag">0.0% ABV</div>
+</header>
+
+<div id="scene" aria-hidden="true"><div id="track"></div></div>
+
+<main>
+  <section class="board" id="board" aria-live="polite">
+    <div id="intro">
+      <h2 class="sign" style="font-size:clamp(30px,5vw,44px)">Pull up a stool</h2>
+      <p class="note" style="color:var(--ink)">Seven questions, 25 seconds each, one answer per question. The rarer your answer, the further down the bar your pint slides and the stronger the drink. Answers that are ours, the places and movies we did together, beat everything.</p>
+      <ul class="legend" id="legend"></ul>
+      <div class="row">
+        <button class="btn" id="startDaily">Open a tab</button>
+        <button class="link" id="startRandom">Random flight</button>
+      </div>
+    </div>
+
+    <div id="play" hidden>
+      <div class="label" id="roundLabel">Round 1 of 7</div>
+      <div class="prompt" id="prompt"></div>
+      <form class="row" id="form" autocomplete="off">
+        <input id="guess" aria-label="Your answer" placeholder="Type an answer" autocapitalize="off" spellcheck="false">
+        <button class="btn" id="pour">Pour</button>
+      </form>
+      <div class="timer" id="timer"><i id="fill"></i></div>
+      <div class="meta"><span id="secs">25s</span><span>Not on the list? Try again while the clock runs.</span></div>
+      <div class="nope" id="nope"></div>
+    </div>
+
+    <div id="reveal" hidden>
+      <div class="label" id="rvLabel"></div>
+      <div class="pourname" id="rvBeer"></div>
+      <p class="answer" id="rvAnswer"></p>
+      <span class="chip" id="rvChip"></span>
+      <p class="note" id="rvNote"></p>
+      <button class="btn" id="next">Next round</button>
+    </div>
+
+    <div id="done" hidden>
+      <div class="label">Last call</div>
+      <div class="final" id="final"></div>
+      <h2 class="sign" id="verdict" style="font-size:clamp(24px,4vw,32px);margin-top:6px"></h2>
+      <table class="tab" id="tab"></table>
+      <pre class="share" id="share"></pre>
+      <div class="row">
+        <button class="btn" id="copy">Copy the tab</button>
+        <button class="btn ghost" id="again">Random flight</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="meter" aria-label="Alcohol by volume">
+    <svg viewBox="0 0 120 210" id="pint"></svg>
+    <div class="big" id="abvbig">0.0%</div>
+    <div class="label">of 14% ABV</div>
+  </aside>
+</main>
+
+<script src="answers.js"></script>
+<script>
+{
+const TIERS = {
+  bud:    {beer:'Bud Light',    name:'Plankton',          abv:.2,  slot:1,  c:'#1d4fa3', t:'#fff',    liq:'#f4dc83', emoji:'🟦'},
+  lion:   {beer:'Lion Lager',   name:'Schooler',          abv:.6,  slot:5,  c:'#0f6b45', t:'#f2cf6a', liq:'#efbf47', emoji:'🟩'},
+  two:    {beer:'Two Hearted',  name:'Rare',              abv:1.2, slot:10, c:'#12707a', t:'#ff9a4a', liq:'#e29a2c', emoji:'🟧'},
+  lunch:  {beer:'Maine Lunch',  name:'Deep Cut',          abv:1.7, slot:20, c:'#f3efe4', t:'#1b1b1b', liq:'#f1c254', emoji:'⬜'},
+  heady:  {beer:'Heady Topper', name:'One in a Krillion', abv:2.0, slot:21, c:'#c9ced3', t:'#111',    liq:'#e3a93c', emoji:'🥫'},
+  pookie: {beer:'Pookie Beer',  name:'Ours',              abv:3.0, slot:22, c:'#ff5c8a', t:'#fff',    liq:'#ff9bb8', emoji:'💗'},
+  miss:   {beer:'Tab closed',   name:'Out of time',       abv:0,   slot:0,  c:'#6d6d6d', t:'#fff',    liq:'#999',    emoji:'❌'}
+};
+const ORDER = ['bud','lion','two','lunch','heady','pookie'];
+const ROUNDS = 7, SECS = 25, MAX = 14, S = 64, SLOTS = 24;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’`]/g,'')
+  .replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- answer index ---------- */
+const TAPS = window.TAPS || [];
+const BYID = Object.fromEntries(TAPS.map(p => [p.id, p]));
+const IDX = {};
+for (const p of TAPS) {
+  const m = new Map();
+  for (const t of ORDER) {
+    const list = t === 'heady' ? [p.heady] : (p[t] || []);
+    for (const e of list) { if (!e) continue; const name = e.split('|')[0];
+      for (const a of e.split('|')) { const k = norm(a); if (k) m.set(k, {tier:t, name}); } }
+  }
+  IDX[p.id] = m;
+}
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function lookup(id, raw) {
+  const m = IDX[id], k = norm(raw);
+  if (!k) return null;
+  const hit = m.get(k) || m.get(k.replace(/s$/, '')) || m.get(k + 's') || m.get(k.replace(/ /g, ''));
+  if (hit) return hit;
+  const max = k.length >= 9 ? 2 : k.length >= 5 ? 1 : 0;
+  if (!max) return null;
+  let best = null, bd = max + 1;
+  for (const [key, v] of m) {
+    const d = lev(k, key, max);
+    if (d < bd || (d === bd && best && v.tier === 'pookie')) { bd = d; best = v; }
+  }
+  return bd <= max ? best : null;
+}
+
+/* ---------- seeded order ---------- */
+function rng(seed) { let s = seed % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+function todayKey() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function pickOrder(seed) {
+  const r = rng(seed), ids = TAPS.map(p => p.id);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  return ids.slice(0, ROUNDS);
+}
+
+/* ---------- drawing ---------- */
+function handleSVG(t, n) {
+  if (!t) return `<svg width="22" height="58" viewBox="0 0 22 58"><path d="M5 2h12l-2 46H7z" fill="#151210"/><path d="M7 4h3l-1 40H8z" fill="#3a332e"/><rect x="4" y="46" width="14" height="12" rx="2" fill="#c99a3c"/></svg>`;
+  const T = TIERS[t], label = T.beer.toUpperCase();
+  return `<svg width="34" height="84" viewBox="0 0 34 84"><path d="M3 4q0-4 4-4h20q4 0 4 4v62l-6 6H9l-6-6z" fill="${T.c}" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
+  <path d="M6 6h4v58H6z" fill="rgba(255,255,255,.22)"/>
+  <text x="-35" y="22" transform="rotate(-90)" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="10" textLength="56" lengthAdjust="spacingAndGlyphs" fill="${T.t}">${label}</text>
+  <rect x="9" y="72" width="16" height="12" rx="2" fill="#c99a3c"/></svg>`;
+}
+function glassSVG(t) {
+  const L = TIERS[t].liq;
+  return `<svg width="30" height="56" viewBox="0 0 30 56"><path d="M2 2h26l-3 50q0 3-3 3H8q-3 0-3-3z" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/>
+  <path d="M3.4 14h23.2l-2.4 37q0 2-2 2H7.8q-2 0-2-2z" fill="${L}"/><path d="M3 6h24l-.4 9H3.4z" fill="#fffaf0"/>
+  <path d="M6 18h2.5l-1 30H6.5z" fill="rgba(255,255,255,.45)"/></svg>`;
+}
+function canSVG() {
+  return `<svg width="34" height="62" viewBox="0 0 34 62"><rect x="2" y="3" width="30" height="56" rx="4" fill="#c9ced3"/><rect x="2" y="3" width="30" height="5" rx="2" fill="#8d949b"/><rect x="2" y="54" width="30" height="5" rx="2" fill="#8d949b"/>
+  <rect x="6" y="9" width="4" height="44" fill="rgba(255,255,255,.7)"/><circle cx="21" cy="24" r="7" fill="#1b1b1b"/><path d="M15 24q6-12 12 0" fill="none" stroke="#c9ced3" stroke-width="1.6"/>
+  <text x="17" y="42" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="6.5" fill="#111">HEADY</text><text x="17" y="49" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="800" font-size="6.5" fill="#111">TOPPER</text></svg>`;
+}
+const track = $('track'), scene = $('scene');
+function buildBar() {
+  const brand = {1:'bud', 5:'lion', 10:'two', 20:'lunch'};
+  let h = `<div class="tiles"></div>`;
+  for (let i = 1; i < SLOTS; i += 3) h += `<div class="lamp" style="left:${i * S + S / 2}px"></div>`;
+  h += `<div class="rail"></div><div class="bartop"></div><div class="apron"></div>`;
+  for (let i = 1; i <= 20; i++) {
+    const x = i * S + S / 2, t = brand[i];
+    h += `<div class="handle" id="h${i}" style="left:${x - (t ? 17 : 11)}px">${handleSVG(t, i)}</div><div class="spout" style="left:${x}px"></div>`;
+    h += t ? `<div class="plq big" style="left:${x}px;background:${TIERS[t].c};color:${TIERS[t].t}">${i}</div>`
+           : `<div class="plq" style="left:${x}px;opacity:.55">${i}</div>`;
+  }
+  const cx = 21 * S + S / 2, px = 22 * S + S / 2;
+  h += `<div class="can" style="left:${cx}px">${canSVG()}</div><div class="plq big" style="left:${cx}px;background:#c9ced3">Can</div>`;
+  h += `<div class="neon" id="neon" style="left:${px}px">pookie<br>&#9829;</div><div class="plq big" style="left:${px}px;background:var(--pink);color:#fff">Pookie</div>`;
+  h += `<div class="plq" style="left:${S / 2}px">Pour</div><div class="glass" id="glass"></div><div id="parked"></div>`;
+  track.innerHTML = h;
+  track.style.width = SLOTS * S + 'px';
+}
+let cam = 0;
+function camTo(x) {
+  const W = scene.clientWidth, maxc = Math.max(0, SLOTS * S - W);
+  cam = Math.min(maxc, Math.max(0, x - W * 0.55));
+  track.style.transform = `translateX(${-cam}px)`;
+}
+function placeGlass(x, t) { const g = $('glass'); g.innerHTML = t ? glassSVG(t) : ''; g.style.transform = `translateX(${x}px)`; }
+let anim = 0;
+function slide(t, done) {
+  const x0 = S / 2, x1 = TIERS[t].slot * S + S / 2;
+  const dur = reduce ? 0 : 700 + 95 * TIERS[t].slot;
+  const start = performance.now();
+  cancelAnimationFrame(anim);
+  const step = now => {
+    const p = dur ? Math.min(1, (now - start) / dur) : 1, e = 1 - Math.pow(1 - p, 3), x = x0 + (x1 - x0) * e;
+    placeGlass(x, t); camTo(x);
+    $('glass').firstChild && ($('glass').firstChild.style.transform = `rotate(${(1 - p) * 4 * Math.sin(p * 30)}deg)`);
+    if (p < 1) anim = requestAnimationFrame(step); else done && done();
+  };
+  placeGlass(x0, t);
+  const h = $('h' + TIERS[t].slot);
+  if (h) { h.classList.add('pull'); setTimeout(() => h.classList.remove('pull'), 650); }
+  anim = requestAnimationFrame(step);
+}
+function park() {
+  const counts = {};
+  $('parked').innerHTML = state.picks.filter(p => p.tier !== 'miss').map(p => {
+    const k = counts[p.tier] = (counts[p.tier] || 0) + 1;
+    return `<div class="glass parked k${(k - 1) % 3}" style="transform:translateX(${TIERS[p.tier].slot * S + S / 2}px)">${glassSVG(p.tier)}</div>`;
+  }).join('');
+}
+function hearts() {
+  if (reduce) return;
+  const x = 22 * S + S / 2;
+  for (let i = 0; i < 9; i++) {
+    const h = document.createElement('div'); h.className = 'heart'; h.textContent = '♥';
+    h.style.left = x - 30 + Math.random() * 60 + 'px'; h.style.animationDelay = i * 0.12 + 's';
+    track.appendChild(h); setTimeout(() => h.remove(), 2800);
+  }
+}
+function drawPint(abv) {
+  const f = Math.min(1, abv / MAX), top = 30, bot = 196, y = bot - (bot - top) * f, over = abv > MAX + 1e-9;
+  const ticks = [4, 8, 12].map(v => { const ty = bot - (bot - top) * v / MAX; return `<line x1="98" x2="106" y1="${ty}" y2="${ty}" stroke="#bcc9bd"/><text x="108" y="${ty + 4}" font-size="11" fill="#bcc9bd" font-family="Figtree,sans-serif">${v}</text>`; }).join('');
+  $('pint').innerHTML = `<defs><clipPath id="gc"><path d="M14 24h80l-9 170q-1 8-9 8H32q-8 0-9-8z"/></clipPath>
+  <linearGradient id="beer" x1="0" x2="1"><stop offset="0" stop-color="#c9801f"/><stop offset=".5" stop-color="#f0b43c"/><stop offset="1" stop-color="#b8701a"/></linearGradient></defs>
+  <g clip-path="url(#gc)"><rect x="0" y="0" width="120" height="210" fill="rgba(255,255,255,.06)"/>
+  <rect x="0" y="${y}" width="120" height="${210 - y}" fill="url(#beer)"/>
+  ${f > 0 ? `<rect x="0" y="${y - 9}" width="120" height="10" rx="4" fill="${over ? '#ffb3c8' : '#fff7e6'}"/>` : ''}
+  <rect x="22" y="30" width="6" height="160" fill="rgba(255,255,255,.18)"/></g>
+  <path d="M14 24h80l-9 170q-1 8-9 8H32q-8 0-9-8z" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.5"/>
+  ${over ? `<path d="M10 22q8-14 18-4q8-12 20-2q10-12 22 0q10-10 20 2q6-6 14 2" fill="#ffb3c8"/><text x="54" y="14" text-anchor="middle" font-size="14" fill="#ff5c8a">♥ ♥ ♥</text>` : ''}
+  ${ticks}`;
+}
+
+/* ---------- game state ---------- */
+let state = {phase:'intro', seed:0, daily:true, order:[], round:0, picks:[], misses:[]};
+let timerId = 0, left = SECS, busy = false;
+const abvOf = picks => Math.round(picks.reduce((a, p) => a + TIERS[p.tier].abv, 0) * 10) / 10;
+function show(id) { for (const s of ['intro', 'play', 'reveal', 'done']) $(s).hidden = s !== id; }
+function hud() {
+  const a = abvOf(state.picks);
+  $('abvtag').textContent = a.toFixed(1) + '% ABV';
+  $('abvbig').textContent = a.toFixed(1) + '%';
+  $('abvbig').classList.toggle('over', a > MAX);
+  $('pips').innerHTML = Array.from({length: ROUNDS}, (_, i) => {
+    const p = state.picks[i];
+    return `<span class="pip${i === state.round && state.phase === 'play' ? ' on' : ''}" style="${p ? `background:${TIERS[p.tier].liq};border-color:${TIERS[p.tier].liq}` : ''}"></span>`;
+  }).join('');
+  drawPint(a);
+}
+function start(seed, daily) {
+  state = {phase:'play', seed, daily, order:pickOrder(seed), round:0, picks:[], misses:[]};
+  park(); placeGlass(S / 2, null); camTo(0); $('neon').classList.remove('lit');
+  beginRound();
+}
+function beginRound() {
+  const p = BYID[state.order[state.round]];
+  state.phase = 'play'; state.misses = [];
+  show('play');
+  $('roundLabel').textContent = `Round ${state.round + 1} of ${ROUNDS}`;
+  $('prompt').textContent = p.prompt;
+  $('guess').value = ''; $('guess').disabled = false; $('pour').disabled = false; $('nope').innerHTML = '';
+  placeGlass(S / 2, null); camTo(0);
+  left = SECS; tick(); clearInterval(timerId);
+  const t0 = performance.now();
+  timerId = setInterval(() => { left = Math.max(0, SECS - (performance.now() - t0) / 1000); tick(); if (!left) finish(null); }, 100);
+  hud();
+  setTimeout(() => $('guess').focus(), 30);
+}
+function tick() {
+  $('fill').style.width = (left / SECS * 100) + '%';
+  $('timer').classList.toggle('low', left < 6);
+  $('secs').textContent = Math.ceil(left) + 's';
+}
+function submit(e) {
+  e.preventDefault();
+  if (busy || state.phase !== 'play') return;
+  const raw = $('guess').value.trim(); if (!raw) return;
+  const hit = lookup(state.order[state.round], raw);
+  if (!hit) {
+    state.misses.push(raw);
+    $('nope').innerHTML = state.misses.slice(-4).map(m => `<s>${esc(m)}</s>`).join('') + 'Not on tap. Try another.';
+    const f = $('form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    $('guess').select();
+    return;
+  }
+  finish({answer: hit.name, typed: raw, tier: hit.tier});
+}
+function finish(pick) {
+  clearInterval(timerId); busy = true;
+  $('guess').disabled = true; $('pour').disabled = true;
+  const p = pick || {answer: '', typed: '', tier: 'miss'};
+  p.id = state.order[state.round];
+  state.picks.push(p);
+  const after = () => {
+    busy = false; park(); placeGlass(S / 2, null);
+    if (p.tier === 'pookie') { $('neon').classList.add('lit'); hearts(); }
+    if (p.tier !== 'miss') camTo(TIERS[p.tier].slot * S + S / 2);
+    reveal(p); hud();
+  };
+  if (p.tier === 'miss') after(); else slide(p.tier, after);
+}
+function reveal(p) {
+  state.phase = 'reveal';
+  const T = TIERS[p.tier], tap = BYID[p.id];
+  show('reveal');
+  $('rvLabel').textContent = `Round ${state.round + 1} of ${ROUNDS} · ${tap.prompt}`;
+  $('rvBeer').textContent = T.beer;
+  $('rvBeer').style.color = p.tier === 'lunch' || p.tier === 'heady' ? '#f6eedc' : p.tier === 'miss' ? '#bcc9bd' : (p.tier === 'pookie' ? 'var(--pink)' : T.t === '#fff' ? '#8fb4ff' : T.t);
+  $('rvAnswer').textContent = p.tier === 'miss' ? 'Time ran out before a pour.' : p.answer;
+  $('rvChip').innerHTML = `<b style="background:${T.c}"></b>${esc(T.name)} · +${T.abv.toFixed(1)}% ABV`;
+  $('rvChip').style.background = '#0f1412';
+  let note = p.tier === 'pookie' ? 'That one is ours. Off the end of the bar. '
+    : p.tier === 'heady' ? 'The one hand-picked answer. Straight from the can. ' : '';
+  if (p.tier !== 'heady') note += `The Heady Topper here was ${tap.heady}.`;
+  $('rvNote').textContent = note;
+  $('next').textContent = state.round + 1 < ROUNDS ? 'Next round' : 'Last call';
+  setTimeout(() => $('next').focus(), 30);
+}
+function next() {
+  state.round++;
+  if (state.round < ROUNDS) beginRound(); else results();
+}
+function verdict(a) {
+  return a > MAX ? 'Pookie-proof' : a >= 12 ? 'Barleywine' : a >= 9 ? 'Double IPA' : a >= 6 ? 'IPA' : a >= 3 ? 'Session lager' : 'Near beer';
+}
+function shareText() {
+  const a = abvOf(state.picks);
+  const d = state.daily ? new Date().toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'}) : 'Random flight';
+  return `Two Hearted · ${d}\n${a.toFixed(1)}% ABV · ${verdict(a)}\n${state.picks.map(p => TIERS[p.tier].emoji).join('')}`;
+}
+function results() {
+  state.phase = 'done'; show('done'); hud();
+  const a = abvOf(state.picks);
+  $('final').textContent = a.toFixed(1) + '%';
+  $('final').classList.toggle('over', a > MAX);
+  $('verdict').textContent = verdict(a);
+  $('tab').innerHTML = state.picks.map(p => {
+    const T = TIERS[p.tier];
+    return `<tr><td><div class="q">${esc(BYID[p.id].prompt)}</div>${p.tier === 'miss' ? '<span style="color:#bcc9bd">No pour</span>' : esc(p.answer)}</td>
+      <td><span class="chip" style="background:#0f1412"><b style="background:${T.c}"></b>${esc(T.beer)}</span></td><td>+${T.abv.toFixed(1)}%</td></tr>`;
+  }).join('');
+  $('share').textContent = shareText();
+  camTo(SLOTS * S);
+}
+function legend() {
+  $('legend').innerHTML = ORDER.map(t => {
+    const T = TIERS[t];
+    const where = t === 'heady' ? 'the can at the end' : t === 'pookie' ? 'off the end of the bar' : `handle ${T.slot}`;
+    return `<li><span class="sw" style="background:${T.c}"></span><span><strong>${T.beer}</strong> · ${T.name}, ${where}</span><span>+${T.abv.toFixed(1)}%</span></li>`;
+  }).join('');
+}
+
+/* ---------- wiring ---------- */
+$('form').addEventListener('submit', submit);
+$('next').addEventListener('click', next);
+$('startDaily').addEventListener('click', () => start(todayKey(), true));
+$('startRandom').addEventListener('click', () => start(Math.floor(Math.random() * 2e9) + 1, false));
+$('again').addEventListener('click', () => start(Math.floor(Math.random() * 2e9) + 1, false));
+$('copy').addEventListener('click', () => {
+  const txt = shareText();
+  const ok = () => { $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy the tab', 1500); };
+  try { navigator.clipboard.writeText(txt).then(ok, () => { const r = document.createRange(); r.selectNodeContents($('share')); getSelection().removeAllRanges(); getSelection().addRange(r); }); } catch (e) {}
+});
+new ResizeObserver(() => camTo(cam + scene.clientWidth * 0.55)).observe(scene);
+
+function boot(saved) {
+  buildBar(); legend();
+  if (saved && saved.order && saved.order.length && saved.order.every(id => BYID[id])) {
+    state = saved; park();
+    if (state.phase === 'done') return results();
+    if (state.phase === 'reveal') { hud(); return reveal(state.picks[state.picks.length - 1]); }
+    if (state.phase === 'play') return beginRound();
+  }
+  show('intro'); hud();
+  // a posed moment at rest: a Two Hearted pint slides to handle 10
+  setTimeout(() => slide('two', () => {}), 400);
+}
+window.claude?.hot?.snapshot?.(() => state);
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
