@@ -4,16 +4,19 @@ Krillion, a couple of beers, and a couple. The name is all three.
 A rarity-guessing bar game for two. Name an answer to each prompt; the rarer it is,
 the further down the bar your pint slides and the more ABV it adds to your tab.
 
-| Tier | Beer | ABV added | Lands at |
-|---|---|---|---|
-| Plankton | Bud Light | +0.2% | handle 1 |
-| Schooler | Lion Lager | +0.6% | handle 5 |
-| Rare | Bells Two Hearted | +1.2% | handle 10 |
-| Deep Cut | Maine Lunch | +1.7% | handle 20 |
-| One in a Krillion | Heady Topper | +2.0% | the can at the end |
-| Ours | Pookie Beer | +3.0% | off the end of the bar |
+| Tier | Beer | ABV added |
+|---|---|---|
+| Plankton | Bud Light | +0.2% |
+| Schooler | Lion Lager | +0.6% |
+| Rare | Bells Two Hearted | +1.2% |
+| Deep Cut | Maine Lunch | +1.7% |
+| One in a Krillion | Heady Topper (poured from the can) | +2.0% |
+| Ours | Pookie Beer, in Pookie's corner at the very end | +3.0% |
 
-The bar opens on a back bar of bottles with no tiers in view; the ranked taps start off-screen to the right.
+The bar opens on a back bar of bottles with no tiers in view. Each level sits at the end of its own long run of
+plain taps (wider than any screen), so you only ever see the level your pint lands on. The deeper the level,
+the longer the slide. At the very end is Pookie's corner: string lights, a heart tap, and a second pint
+waiting to clink with yours.
 
 Seven Heady Toppers = 14.0%, the top of the glass. Only Pookie answers can push past it.
 
