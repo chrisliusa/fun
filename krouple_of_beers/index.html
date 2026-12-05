@@ -24,7 +24,7 @@ header h1{font-size:28px;color:var(--brass)}
 header h1 span{color:var(--pink)}
 .home{all:unset;cursor:pointer;border-radius:6px}
 .home span{white-space:nowrap}
-@media(max-width:400px){header{gap:10px}.pips{gap:4px}.abvtag{font-size:16px}}
+@media(max-width:400px){header{gap:8px}header .pips{display:none}.abvtag{font-size:16px;margin-left:auto}}
 .home:hover{filter:brightness(1.12)}
 .home:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .pips{display:flex;gap:6px;margin-left:auto}
@@ -59,10 +59,14 @@ header h1 span{color:var(--pink)}
 .lights{position:absolute;top:0;overflow:visible}
 .lights circle{filter:drop-shadow(0 0 4px rgba(255,220,170,.9))}
 .glass svg{transform-origin:50% 100%}
-.glass.clink svg{animation:clinkR .5s ease 2}
-.glass.mate.clink svg{animation:clinkL .5s ease 2}
-@keyframes clinkR{50%{transform:rotate(10deg) translateX(3px)}}
-@keyframes clinkL{50%{transform:rotate(-10deg) translateX(-3px)}}
+.me{position:absolute;top:26px}
+.me svg{display:block}
+.bubble{position:absolute;top:6px;width:138px;padding:7px 11px;border-radius:14px;background:#fff;color:#1b1b1b;font:700 14px/1.25 Figtree,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);transform:scale(0);transform-origin:8px 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1);z-index:2}
+.bubble::after{content:"";position:absolute;left:6px;bottom:-9px;border:10px solid transparent;border-top-color:#fff;border-bottom:0;transform:skewX(25deg)}
+.bubble.on{transform:scale(1)}
+.snd{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--brass);flex:none}
+.snd:hover{background:rgba(255,255,255,.06)}.snd:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.snd .x{display:none}.snd.off{color:#6f7f74}.snd.off .x{display:inline}.snd.off .w{display:none}
 .heart{position:absolute;top:120px;font-size:18px;color:var(--pink);pointer-events:none;animation:rise 1.6s ease-out forwards}
 @keyframes rise{to{transform:translateY(-110px) scale(1.4);opacity:0}}
 main{max-width:1000px;margin:0 auto;padding:20px max(16px,4vw) 32px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;align-items:start}
@@ -108,7 +112,7 @@ input:focus{outline:3px solid var(--brass);outline-offset:1px;border-color:var(-
 pre.share{background:#0f1412;border-radius:8px;padding:12px;white-space:pre-wrap;font:15px/1.5 Figtree,sans-serif;margin:0 0 12px}
 [hidden]{display:none!important}
 @media(max-width:600px){main{grid-template-columns:minmax(0,1fr) 78px;gap:12px;padding-top:14px}.board{padding:16px 14px;border-width:7px}header h1{font-size:22px}.pip{width:10px;height:15px}.meter .big{font-size:20px}}
-@media(prefers-reduced-motion:reduce){.handle,.timer i{transition:none}.heart{display:none}}
+@media(prefers-reduced-motion:reduce){.handle,.timer i,.bubble{transition:none}.heart{display:none}}
 </style>
 </head>
 <body>
@@ -116,6 +120,7 @@ pre.share{background:#0f1412;border-radius:8px;padding:12px;white-space:pre-wrap
   <h1><button class="home" id="home" aria-label="Krouple of Beers, back to the start">Krouple <span>of Beers</span></button></h1>
   <div class="pips" id="pips" aria-label="Rounds"></div>
   <div class="abvtag" id="abvtag">0.0% ABV</div>
+  <button class="snd" id="snd" aria-label="Sound" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5q2 3.5 0 7M18.5 6q4 6 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </header>
 
 <div id="scene" aria-hidden="true"><div id="track"></div></div>
@@ -191,13 +196,82 @@ const LEAD = Math.min(48, Math.ceil(Math.max(innerWidth, screen.width || 0, scre
 // every level gets a stretch of plain taps longer than any screen, so you never see the next one coming
 const GAP = Math.min(64, Math.ceil(Math.max(innerWidth, screen.width || 0, screen.height || 0, 400) / S) + 8);
 const POS = k => LEAD + 1 + (k - 1) * GAP;           // slot index of level k (1 = Bud Light ... 6 = Pookie)
-const SLOTS = POS(6) + GAP;
+const SLOTS = POS(6) + Math.ceil(GAP / 2) + 2;
 const X = k => (k ? POS(k) : 0) * S + S / 2;          // k = 0 is the pour spot at the far left
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’`]/g,'')
   .replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- sound: everything is synthesized with Web Audio ---------- */
+const Snd = (() => {
+  let ctx = null, noise = null, on = true;
+  try { on = localStorage.getItem('kob-sound') !== 'off'; } catch (e) {}
+  function unlock() {
+    if (!ctx) {
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+      noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  }
+  const ok = () => on && ctx;
+  const now = () => ctx.currentTime + .01;
+  function env(g, t, peak, dur, attack = .006) {
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  }
+  function hiss(t, dur, type, f, q, peak, attack) {
+    const src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noise; src.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+    env(g, t, peak, dur, attack); src.connect(fl).connect(g).connect(ctx.destination); src.start(t); src.stop(t + dur + .05);
+    return {fl, g};
+  }
+  function tone(t, f, dur, peak = .12, type = 'sine', f2) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    env(g, t, peak, dur); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + .05);
+  }
+  const curve = (n, fn) => Float32Array.from({length: n}, (_, i) => fn(i / (n - 1)));
+  return {
+    unlock, on: () => on,
+    toggle() { on = !on; try { localStorage.setItem('kob-sound', on ? 'on' : 'off'); } catch (e) {} },
+    slide(sec) {                    // a pint sliding on wood: louder and brighter as it speeds up
+      if (!ok() || sec <= 0) return; const t = now();
+      const {fl, g} = hiss(t, sec + .1, 'bandpass', 500, .8, .001, .01);
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueCurveAtTime(curve(48, p => .002 + .2 * Math.sin(Math.PI * p)), t, sec);
+      fl.frequency.setValueCurveAtTime(curve(48, p => 260 + 1100 * Math.sin(Math.PI * p)), t, sec);
+    },
+    thunk() { if (!ok()) return; const t = now(); tone(t, 150, .2, .25, 'sine', 70); hiss(t, .07, 'lowpass', 500, 1, .18); },
+    handle() { if (!ok()) return; const t = now(); hiss(t, .09, 'lowpass', 260, 1, .3); tone(t, 95, .12, .12, 'triangle', 70); },
+    pour(sec) {                     // draft into a glass: the ring rises in pitch as it fills, with a little gurgle
+      if (!ok()) return; const t = now();
+      const {fl, g} = hiss(t, sec + .15, 'bandpass', 450, 4, .16, .08);
+      fl.frequency.setValueAtTime(450, t); fl.frequency.exponentialRampToValueAtTime(1900, t + sec);
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 9; lg.gain.value = 120;
+      lfo.connect(lg).connect(fl.frequency); lfo.start(t); lfo.stop(t + sec + .2);
+      hiss(t, sec, 'highpass', 4000, .7, .025, .05);
+    },
+    can() { if (!ok()) return; const t = now(); hiss(t, .05, 'highpass', 2500, 1, .4, .002); hiss(t + .03, .45, 'highpass', 5000, .7, .14, .01); tone(t, 900, .05, .08, 'square', 400); },
+    ding(level) {                   // a glass "ting", one more note for each level deeper
+      if (!ok()) return; const t = now(), notes = [1046, 1318, 1568, 2093, 2637];
+      for (let i = 0; i < Math.min(level, 5); i++) { tone(t + i * .09, notes[i], .6, .07); tone(t + i * .09, notes[i] * 2.76, .25, .015); }
+    },
+    pookie() {                      // a sparkly little arpeggio and a warm chord
+      if (!ok()) return; const t = now();
+      [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => { tone(t + i * .08, f, .7, .07, 'triangle'); tone(t + i * .08, f * 2, .3, .02); });
+      [261, 329, 392].forEach(f => tone(t + .5, f, 1.8, .05, 'sine'));
+    },
+    nope() { if (!ok()) return; const t = now(); tone(t, 160, .11, .07, 'square'); tone(t + .13, 130, .14, .07, 'square'); },
+    tick() { if (!ok()) return; tone(now(), 1250, .04, .05, 'square'); },
+    miss() { if (!ok()) return; const t = now(); tone(t, 392, .3, .09, 'triangle'); tone(t + .28, 349, .3, .09, 'triangle'); tone(t + .56, 294, .7, .09, 'triangle', 262); },
+    register() {                    // closing the tab: ka-ching
+      if (!ok()) return; const t = now();
+      hiss(t, .08, 'bandpass', 2500, 2, .25, .002); tone(t + .1, 1568, 1.1, .08); tone(t + .1, 2349, .9, .05); tone(t + .1, 3136, .6, .03);
+    }
+  };
+})();
 
 /* ---------- answer index ---------- */
 const TAPS = window.TAPS || [];
@@ -264,12 +338,6 @@ const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="t
 const BODY = 'M7 16Q7 12 11 12H33Q37 12 37 16L34 84H10Z', SHINE = '<path d="M10.5 18h3l-1.6 62h-2z" fill="rgba(255,255,255,.28)"/>';
 // hand-drawn handles in the style of each brewery's real tap handle
 const ART = {
-  pookie: `<path d="M22 15C17 6 4 9 7 19C9 25 22 31 22 31C22 31 35 25 37 19C40 9 27 6 22 15Z" fill="#ff5c8a" stroke="#c22f5e" stroke-width="1.2"/>
-    <path d="M12 14q2-4 6-3" stroke="#ffd1df" stroke-width="1.6" fill="none"/>
-    <path d="M10 31H34L32 84H12Z" fill="#ffd1df" stroke="#c22f5e" stroke-width="1.2"/>${SHINE}
-    <path d="M22 46c-3-5-9-3-8 1.5C15 51 22 55 22 55s7-4 8-7.5C31 43 25 41 22 46Z" fill="#ff5c8a"/>
-    <text x="22" y="68" ${TX} font-size="7.5" fill="#c22f5e" textLength="22" lengthAdjust="spacingAndGlyphs">POOKIE</text>
-    <text x="22" y="76" ${TX} font-size="5.5" fill="#c22f5e">BEER</text>`,
   bud: `<rect x="6" y="2" width="32" height="12" rx="5" fill="url(#g-chrome)"/><path d="${BODY}" fill="url(#g-bud)"/>${SHINE}
     <rect x="11.5" y="27" width="21" height="42" rx="3" fill="none" stroke="#e8eef6" stroke-width="1.2"/>
     <path d="M17 33l5-3 5 3" fill="none" stroke="#c9d3e0" stroke-width="1.2"/>
@@ -295,7 +363,7 @@ const ART = {
 };
 function handleSVG(t) {
   if (!t) return `<svg width="22" height="58" viewBox="0 0 22 58"><path d="M5 2h12l-2 46H7z" fill="#151210"/><path d="M7 4h3l-1 40H8z" fill="#3a332e"/><rect x="4" y="46" width="14" height="12" rx="2" fill="#c99a3c"/></svg>`;
-  return `<svg width="44" height="100" viewBox="0 0 44 100">${ART[t]}<rect x="13" y="84" width="18" height="16" rx="2" fill="url(#g-${t === 'lion' || t === 'pookie' ? 'brass' : 'chrome'})"/></svg>`;
+  return `<svg width="44" height="100" viewBox="0 0 44 100">${ART[t]}<rect x="13" y="84" width="18" height="16" rx="2" fill="url(#g-${t === 'lion' ? 'brass' : 'chrome'})"/></svg>`;
 }
 const LVL = f => 53 - 46 * f;               // liquid line inside the glass, y in its 56px box
 function band(a, b) {                       // the glass's inside between heights a and b
@@ -335,10 +403,11 @@ function buildBar() {
   const room = POS(6) - 6;                       // Pookie's corner starts here
   let h = DEFS + `<div class="tiles"></div><div class="room" style="left:${room * S}px"></div>` + shelves() + lights(room);
   for (let i = LEAD + 3; i < room - 2; i += 6) if (![-1, 0, 1].some(d => levelAt[i + d])) h += `<div class="lamp" style="left:${i * S + S / 2}px"></div>`;
-  h += `<div class="rail" style="left:${LEAD * S}px"></div><div class="bartop"></div><div class="apron"></div>`;
-  for (let i = LEAD + 1; i <= POS(6); i++) {
+  // me, sitting at the far end of the bar (drawn before the bar top so the counter hides my lap)
+  h += `<div class="me" style="left:${X(6) - 72}px">${meSVG()}</div>`;
+  h += `<div class="rail" style="left:${LEAD * S}px;right:auto;width:${(POS(5) - LEAD) * S - 8}px"></div><div class="bartop"></div><div class="apron"></div>`;
+  for (let i = LEAD + 1; i < POS(5); i++) {        // the taps run out at the Heady Topper can
     const x = i * S + S / 2, t = levelAt[i];
-    if (t === 'heady') continue;
     h += `<div class="handle" ${t ? `id="h${TIERS[t].slot}"` : ''} style="left:${x - (t ? 22 : 11)}px">${handleSVG(t)}</div><div class="spout" style="left:${x}px"></div>`;
   }
   const label = {bud:'Plankton', lion:'Schooler', two:'Rare', lunch:'Deep Cut', heady:'One in a Krillion', pookie:"Pookie's corner"};
@@ -347,11 +416,24 @@ function buildBar() {
     h += `<div class="plq big" style="left:${X(T.slot)}px;background:${bg};color:${t === 'heady' ? '#111' : T.t}">${label[t]}</div>`;
   }
   h += `<div class="can" id="can" style="left:${X(5)}px">${canSVG()}</div>`;
-  h += `<div class="neon" id="neon" style="left:${X(6) + 112}px;top:34px">pookie<br>&#9829;</div>`;
-  h += `<div class="glass mate" id="mate" style="transform:translateX(${X(6) + 36}px)">${glassSVG('pookie')}</div>`;
+  h += `<div class="neon" id="neon" style="left:${X(6) - 150}px;top:40px">pookie<br>&#9829;</div>`;
+  h += `<div class="bubble" id="bubble" style="left:${X(6) + 34}px">Would you like a beer in a mug?</div>`;
   h += `<div class="plq" style="left:${S / 2}px">Pour</div><div class="stream" id="stream"></div><div class="glass" id="glass"></div><div id="parked"></div>`;
   track.innerHTML = h;
   track.style.width = SLOTS * S + 'px';
+}
+function meSVG() {
+  // silhouette of a guy at the bar: fluffy k-pop hair, curtain bangs parted in the middle, a little flick at the sides
+  return `<svg width="144" height="134" viewBox="0 0 120 112" aria-hidden="true">
+    <path d="M10 112C12 86 30 71 50 67H70C90 71 108 86 110 112Z" fill="#170d14" stroke="#ff8fb0" stroke-opacity=".55" stroke-width="1.4"/>
+    <path d="M52 66q8 6 16 0" stroke="#2c1a25" stroke-width="1.4" fill="none"/>
+    <path d="M53.5 54h13v14h-13z" fill="#1f121a"/>
+    <ellipse cx="60" cy="42" rx="14" ry="17" fill="#26151f" stroke="#ff8fb0" stroke-opacity=".45" stroke-width="1.1"/>
+    <path d="M38 50C33 40 33 26 40 18C42 12 47 8 52 8C54 4 60 3 64 5C69 3 76 6 79 11C85 15 88 24 86 34C86 42 84 48 82 52C80 46 78 41 75 37C73 33 70 31 67 31C64 30 62 27 60 24C58 27 56 30 53 31C50 31 47 33 45 37C42 41 40 46 38 50Z" fill="#07040a" stroke="#ff8fb0" stroke-opacity=".6" stroke-width="1.2"/>
+    <path d="M60 24C55 27 50 32 48 41C51 35 55 31 59 29Z M60 24C65 27 70 32 72 41C69 35 65 31 61 29Z" fill="#07040a"/>
+    <path d="M38 50q-3 1-4 4q3-1 5-2Z M82 52q3 1 4 4q-3-1-5-2Z" fill="#07040a"/>
+    <path d="M44 16q5-6 12-7M62 7q8-1 14 5M41 26q2-7 7-10M77 15q6 5 6 13M52 14q4-3 9-3" stroke="#3d2536" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  </svg>`;
 }
 function lights(from) {                         // a sagging string of bulbs across Pookie's corner
   const x0 = from * S, w = (SLOTS - from) * S, n = Math.floor(w / 26);
@@ -376,13 +458,14 @@ function slide(t, done) {
   const x0 = X(0), x1 = landX(t);
   const dur = reduce ? 0 : 1000 + 650 * (TIERS[t].slot - 1);   // deeper levels take longer to reach
   track.style.transition = '';
+  Snd.slide(dur / 1000);
   const start = performance.now();
   cancelAnimationFrame(anim);
   const step = now => {
     const p = dur ? Math.min(1, (now - start) / dur) : 1, e = (1 - Math.cos(Math.PI * p)) / 2, x = x0 + (x1 - x0) * e;
     placeGlass(x, t, 0); camTo(x);
     $('glass').firstChild && ($('glass').firstChild.style.transform = `rotate(${(1 - p) * 4 * Math.sin(p * 30)}deg)`);
-    if (p < 1) anim = requestAnimationFrame(step); else pour(t, x1, done);
+    if (p < 1) anim = requestAnimationFrame(step); else { Snd.thunk(); pour(t, x1, done); }
   };
   placeGlass(x0, t, 0);
   anim = requestAnimationFrame(step);
@@ -390,29 +473,27 @@ function slide(t, done) {
 function pour(t, x, done) {
   if (reduce) { placeGlass(x, t, 1); return done && done(); }
   const h = $('h' + TIERS[t].slot), can = $('can'), st = $('stream');
-  // where the draft comes from: the faucet (the heart tap for pookie) or the tipped can
+  // where the draft comes from: the faucet or the tipped can (pookie just fills up in front of me)
   const top = t === 'heady' ? 110 : 144;
   if (h) h.classList.add('pull');
   if (t === 'heady') can.classList.add('tip');
   const dur = 1300, t0 = performance.now() + (t === 'heady' ? 350 : 150);
   st.style.background = TIERS[t].liq; st.style.left = x - 2 + 'px'; st.style.top = top + 'px';
+  if (t === 'heady') Snd.can(); else if (t === 'pookie') { Snd.pookie(); hearts(); } else Snd.handle();
+  setTimeout(() => t !== 'pookie' && Snd.pour(dur / 1000), t0 - performance.now());
   const step = now => {
     const p = Math.max(0, Math.min(1, (now - t0) / dur));
     placeGlass(x, t, p);
-    st.style.height = (now < t0 || p >= 1) ? '0px' : Math.max(0, 116 + LVL(p) - top) + 'px';
+    st.style.height = (now < t0 || p >= 1 || t === 'pookie') ? '0px' : Math.max(0, 116 + LVL(p) - top) + 'px';
     if (p < 1) anim = requestAnimationFrame(step);
     else { if (h) h.classList.remove('pull'); can.classList.remove('tip'); setTimeout(() => done && done(), 250); }
   };
   anim = requestAnimationFrame(step);
 }
 function park() { $('parked').innerHTML = ''; }   // one glass at a time: no pints left behind
-function clink() {
-  if (reduce) return;
-  for (const g of [$('glass'), $('mate')]) { g.classList.remove('clink'); void g.offsetWidth; g.classList.add('clink'); }
-}
 function hearts() {
   if (reduce) return;
-  const x = X(6) + 18;
+  const x = X(6);
   for (let i = 0; i < 9; i++) {
     const h = document.createElement('div'); h.className = 'heart'; h.textContent = '♥';
     h.style.left = x - 30 + Math.random() * 60 + 'px'; h.style.animationDelay = i * 0.12 + 's';
@@ -451,7 +532,7 @@ function hud() {
 }
 function start(seed, daily) {
   state = {phase:'play', seed, daily, order:pickOrder(seed), round:0, picks:[], misses:[]};
-  park(); placeGlass(X(0), null); camTo(0); $('neon').classList.remove('lit'); $('mate').classList.remove('clink');
+  park(); placeGlass(X(0), null); camTo(0); $('neon').classList.remove('lit'); $('bubble').classList.remove('on');
   beginRound();
 }
 function roundName() { return state.round + 1 === ROUNDS ? 'Last call' : `Round ${state.round + 1} of ${ROUNDS}`; }
@@ -462,7 +543,7 @@ function beginRound() {
   $('roundLabel').textContent = roundName();
   $('prompt').textContent = p.prompt;
   $('guess').value = ''; $('guess').disabled = false; $('pour').disabled = false; $('nope').innerHTML = '';
-  placeGlass(X(0), 'bud', 0);
+  placeGlass(X(0), 'bud', 0); $('neon').classList.remove('lit'); $('bubble').classList.remove('on');
   track.style.transition = reduce ? '' : 'transform .7s ease'; camTo(0); setTimeout(() => track.style.transition = '', 750);
   left = SECS; tick(); clearInterval(timerId);
   const t0 = performance.now();
@@ -470,18 +551,22 @@ function beginRound() {
   hud();
   setTimeout(() => $('guess').focus(), 30);
 }
+let lastSec = 0;
 function tick() {
+  const sec = Math.ceil(left);
+  if (state.phase === 'play' && sec !== lastSec && sec <= 5 && sec > 0) Snd.tick();
+  lastSec = sec;
   $('fill').style.width = (left / SECS * 100) + '%';
   $('timer').classList.toggle('low', left < 6);
   $('secs').textContent = Math.ceil(left) + 's';
 }
 function submit(e) {
-  e.preventDefault();
+  e.preventDefault(); Snd.unlock();
   if (busy || state.phase !== 'play') return;
   const raw = $('guess').value.trim(); if (!raw) return;
   const hit = lookup(state.order[state.round], raw);
   if (!hit) {
-    state.misses.push(raw);
+    state.misses.push(raw); Snd.nope();
     $('nope').innerHTML = state.misses.slice(-4).map(m => `<s>${esc(m)}</s>`).join('') + 'Not on tap. Try another.';
     const f = $('form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
     $('guess').select();
@@ -498,11 +583,11 @@ function finish(pick) {
   const after = () => {
     if (state.phase === 'intro') return;   // went home mid-pour
     busy = false;   // the full pint stays where it landed until the next round
-    if (p.tier === 'pookie') { $('neon').classList.add('lit'); hearts(); clink(); }
+    if (p.tier === 'pookie') { $('neon').classList.add('lit'); $('bubble').classList.add('on'); }
     if (p.tier !== 'miss') camTo(X(TIERS[p.tier].slot));
     reveal(p); hud();
   };
-  if (p.tier === 'miss') after(); else slide(p.tier, after);
+  if (p.tier === 'miss') { Snd.miss(); after(); } else slide(p.tier, after);
 }
 function reveal(p) {
   state.phase = 'reveal';
@@ -515,10 +600,11 @@ function reveal(p) {
   $('rvAnswer').textContent = p.tier === 'miss' ? 'Time ran out before a pour.' : p.answer;
   $('rvChip').innerHTML = `<b style="background:${T.c}"></b>${esc(T.name)} · +${T.abv.toFixed(1)}% ABV`;
   $('rvChip').style.background = '#0f1412';
-  let note = p.tier === 'pookie' ? 'That one is ours. Off the end of the bar. '
+  let note = p.tier === 'pookie' ? 'That one is ours. All the way down the bar. '
     : p.tier === 'heady' ? 'The one hand-picked answer. Straight from the can. ' : '';
   if (p.tier !== 'heady') note += `The Heady Topper here was ${tap.heady}.`;
   $('rvNote').textContent = note;
+  if (p.tier !== 'miss' && p.tier !== 'pookie') Snd.ding(T.slot);
   $('next').textContent = state.round + 2 < ROUNDS ? 'Next round' : state.round + 2 === ROUNDS ? 'Last call' : 'Close the tab';
   setTimeout(() => $('next').focus(), 30);
 }
@@ -535,6 +621,7 @@ function shareText() {
   return `Krouple of Beers · ${d}\n${a.toFixed(1)}% ABV · ${verdict(a)}\n${state.picks.map(p => TIERS[p.tier].emoji).join('')}`;
 }
 function results() {
+  Snd.register();
   state.phase = 'done'; show('done'); hud();
   const a = abvOf(state.picks);
   $('final').textContent = a.toFixed(1) + '%';
@@ -558,6 +645,8 @@ function legend() {
 
 /* ---------- wiring ---------- */
 $('form').addEventListener('submit', submit);
+// browsers only allow sound after a click or key press, so every button wakes the audio up
+for (const id of ['next', 'startDaily', 'startRandom', 'again', 'home']) $(id).addEventListener('click', Snd.unlock);
 $('next').addEventListener('click', next);
 $('startDaily').addEventListener('click', () => start(todayKey(), true));
 $('startRandom').addEventListener('click', () => start(Math.floor(Math.random() * 2e9) + 1, false));
@@ -572,13 +661,16 @@ new ResizeObserver(() => camTo(cam + scene.clientWidth * 0.55)).observe(scene);
 function goHome() {
   clearInterval(timerId); cancelAnimationFrame(anim); busy = false;
   state = {phase:'intro', seed:0, daily:true, order:[], round:0, picks:[], misses:[]};
-  $('can').classList.remove('tip'); $('stream').style.height = '0px'; $('neon').classList.remove('lit'); $('mate').classList.remove('clink');
+  $('can').classList.remove('tip'); $('stream').style.height = '0px'; $('neon').classList.remove('lit'); $('bubble').classList.remove('on');
   document.querySelectorAll('.handle.pull').forEach(h => h.classList.remove('pull'));
   park(); placeGlass(X(0), 'two', 0);
   track.style.transition = reduce ? '' : 'transform .7s ease'; camTo(0); setTimeout(() => track.style.transition = '', 750);
   show('intro'); hud(); scrollTo(0, 0);
 }
 $('home').addEventListener('click', goHome);
+function soundBtn() { $('snd').setAttribute('aria-pressed', String(Snd.on())); $('snd').classList.toggle('off', !Snd.on()); }
+$('snd').addEventListener('click', () => { Snd.unlock(); Snd.toggle(); soundBtn(); if (Snd.on()) Snd.ding(3); });
+soundBtn();
 function boot(saved) {
   buildBar(); legend();
   if (saved && saved.order && saved.order.length && saved.order.every(id => BYID[id])) {
