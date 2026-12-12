@@ -278,7 +278,17 @@ const Snd = (() => {
 /* ---------- answer index ---------- */
 const TAPS = window.TAPS || [];
 const BYID = Object.fromEntries(TAPS.map(p => [p.id, p]));
-const IDX = {};
+const IDX = {}, LOOSE = {};
+// For phrase prompts ("something you do every day"): ignore my/the/a, and -ing/-s endings,
+// so "brushing my teeth" finds "Brush teeth". Only used on prompts marked loose.
+const FILL = new Set(['my','the','a','an','i','your','our','some','to','go','do','get','take','have','going','doing','getting','taking','having']);
+function loose(k) {
+  return k.split(' ').filter(w => w && !FILL.has(w)).map(w => {
+    if (w.length >= 5) w = w.replace(/ing$/, '');
+    if (w.length >= 4) w = w.replace(/s$/, '');
+    return w.replace(/e$/, '').replace(/(.)\1$/, '$1');
+  }).join(' ');
+}
 for (const p of TAPS) {
   const m = new Map();
   for (const t of ORDER) {
@@ -287,6 +297,7 @@ for (const p of TAPS) {
       for (const a of e.split('|')) { const k = norm(a); if (k) m.set(k, {tier:t, name}); } }
   }
   IDX[p.id] = m;
+  if (p.loose) { const l = new Map(); for (const [k, v] of m) { const lk = loose(k); if (lk) l.set(lk, v); } LOOSE[p.id] = l; }
 }
 function lev(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -307,6 +318,8 @@ function lookup(id, raw) {
   if (!k) return null;
   const hit = m.get(k) || m.get(k.replace(/s$/, '')) || m.get(k + 's') || m.get(k.replace(/ /g, ''));
   if (hit) return hit;
+  const lh = LOOSE[id] && LOOSE[id].get(loose(k));
+  if (lh) return lh;
   const max = k.length >= 9 ? 2 : k.length >= 5 ? 1 : 0;
   if (!max) return null;
   let best = null, bd = max + 1;
