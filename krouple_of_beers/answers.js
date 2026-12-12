@@ -40,7 +40,7 @@ window.TAPS = [
   {
     id: "tv-show",
     prompt: "A TV show that premiered in 2016 or later",
-    pookie: ["Slow Horses", "Ted Lasso", "Widow's Bay|widows bay", "The Pitt"],
+    pookie: ["Slow Horses", "Ted Lasso", "Widow's Bay|widows bay", "The Pitt", "Abbott Elementary|abbott", "Unbreakable Kimmy Schmidt|kimmy schmidt|kimmy"],
     heady: "How To with John Wilson",
     bud: ["Stranger Things", "Ted Lasso", "The Bear", "Squid Game", "Wednesday", "The White Lotus", "Succession"],
     lion: ["Severance", "The Last of Us", "House of the Dragon", "Abbott Elementary|abbott", "Only Murders in the Building", "Bridgerton", "Shōgun|shogun", "The Mandalorian", "WandaVision", "Loki", "Hacks", "Beef", "The Crown", "Emily in Paris", "Love Is Blind", "Tiger King", "The Queen's Gambit|queens gambit", "Outer Banks", "Ginny & Georgia", "Yellowjackets", "The Boys", "Andor", "Fallout", "Baby Reindeer", "Adolescence", "The Pitt", "The Summer I Turned Pretty", "Heartstopper", "Never Have I Ever", "Normal People", "Mare of Easttown", "Reacher", "Slow Horses", "Shrinking", "Nobody Wants This", "Selling Sunset", "Love Island|love island usa", "The Penguin", "Arcane", "Yellowstone", "Euphoria", "The Traitors", "Ozark", "Bluey", "Fleabag", "Killing Eve", "The Good Place", "Westworld", "This Is Us", "Big Little Lies", "The Marvelous Mrs. Maisel|mrs maisel", "The Handmaid's Tale", "Chernobyl", "Mindhunter", "13 Reasons Why", "Riverdale", "Queer Eye", "Insecure"],
