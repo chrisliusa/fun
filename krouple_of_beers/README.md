@@ -39,3 +39,9 @@ one `heady` answer, and a `pookie` list. Write aliases after a `|`:
 answer appears elsewhere. To add a prompt, copy a block and give it a new `id`.
 
 Open `index.html` in a browser to play (keep `answers.js` beside it).
+
+## Playing it on the web
+
+The game is two static files (`index.html` and `answers.js`), so any static host works.
+With GitHub Pages on this repo (Settings → Pages → Deploy from a branch → this branch, `/ (root)`),
+it is served at `https://chrisliusa.github.io/fun/krouple_of_beers/`.
